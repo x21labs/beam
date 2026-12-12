@@ -13,6 +13,7 @@ export const defaultLauncherShortcuts: LauncherShortcuts = {
   actions: mac ? "super+KeyK" : "control+KeyK",
   reveal: mac ? "shift+super+KeyR" : "control+shift+KeyR",
   copy_path: mac ? "shift+super+KeyC" : "control+shift+KeyC",
+  open_in_terminal: mac ? "shift+super+KeyT" : "control+shift+KeyT",
 };
 
 export function applyUiOpacity(value: number) {
@@ -75,7 +76,7 @@ export function matchesShortcut(
     code: string;
     key?: string;
   },
-  shortcut: string,
+  shortcut?: string | null,
 ): boolean {
   if (!shortcut) return false;
   const parts = shortcut.split("+").filter(Boolean);

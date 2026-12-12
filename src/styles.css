@@ -1019,6 +1019,23 @@ kbd {
   line-height: 1.35;
 }
 
+.terminal-select {
+  min-height: 31px;
+  max-width: 55%;
+  padding: 0 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background-color: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.terminal-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .hotkey-controls {
   display: inline-flex;
   flex: none;

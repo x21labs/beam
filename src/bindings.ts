@@ -10,6 +10,8 @@ export const commands = {
 	setSearchFilters: (filters: SearchFilters, options?: InvokeOptions) => __TAURI_INVOKE<IndexStatus_Serialize>("set_search_filters", { filters }, options),
 	resetSearchScope: (options?: InvokeOptions) => __TAURI_INVOKE<IndexStatus_Serialize>("reset_search_scope", undefined, options),
 	preferences: (options?: InvokeOptions) => __TAURI_INVOKE<Preferences_Serialize>("preferences", undefined, options),
+	terminalOptions: (options?: InvokeOptions) => __TAURI_INVOKE<TerminalOption[]>("terminal_options", undefined, options),
+	setPreferredTerminal: (terminal: TerminalId, options?: InvokeOptions) => __TAURI_INVOKE<Preferences_Serialize>("set_preferred_terminal", { terminal }, options),
 	openPreferences: (section: PreferencesSection, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_preferences", { section }, options),
 	setAppearance: (appearance: Appearance, options?: InvokeOptions) => __TAURI_INVOKE<Preferences_Serialize>("set_appearance", { appearance }, options),
 	setOpacity: (opacity: number, options?: InvokeOptions) => __TAURI_INVOKE<Preferences_Serialize>("set_opacity", { opacity }, options),
@@ -59,15 +61,26 @@ export type IndexStatus_Serialize = {
 	error: string | null,
 };
 
-export type ItemAction = "open" | "reveal";
+export type ItemAction = "open" | "reveal" | "open_in_terminal";
 
-export type LauncherHotkey = "search_web" | "actions" | "reveal" | "copy_path";
+export type LauncherHotkey = "search_web" | "actions" | "reveal" | "copy_path" | "open_in_terminal";
 
-export type LauncherShortcuts = {
+export type LauncherShortcuts = LauncherShortcuts_Serialize | LauncherShortcuts_Deserialize;
+
+export type LauncherShortcuts_Deserialize = {
 	search_web: string,
 	actions: string,
 	reveal: string,
 	copy_path: string,
+	open_in_terminal?: string | null,
+};
+
+export type LauncherShortcuts_Serialize = {
+	search_web: string,
+	actions: string,
+	reveal: string,
+	copy_path: string,
+	open_in_terminal: string | null,
 };
 
 export type Preferences = Preferences_Serialize | Preferences_Deserialize;
@@ -77,9 +90,10 @@ export type PreferencesSection = "hotkeys" | "appearance" | "indexing";
 export type Preferences_Deserialize = {
 	appearance: Appearance,
 	opacity: number,
+	preferred_terminal: TerminalId,
 	configured_shortcut?: string | null,
 	active_shortcut?: string | null,
-	launcher_shortcuts: LauncherShortcuts,
+	launcher_shortcuts: LauncherShortcuts_Deserialize,
 	tutorial_completed: boolean,
 	section: PreferencesSection,
 };
@@ -87,9 +101,10 @@ export type Preferences_Deserialize = {
 export type Preferences_Serialize = {
 	appearance: Appearance,
 	opacity: number,
+	preferred_terminal: TerminalId,
 	configured_shortcut: string | null,
 	active_shortcut: string | null,
-	launcher_shortcuts: LauncherShortcuts,
+	launcher_shortcuts: LauncherShortcuts_Serialize,
 	tutorial_completed: boolean,
 	section: PreferencesSection,
 };
@@ -119,3 +134,11 @@ export type SearchResponse = {
 };
 
 export type SearchScope = "all" | "apps" | "files" | "images" | "audio" | "videos";
+
+export type TerminalId = "automatic" | "apple_terminal" | "windows_terminal" | "command_prompt" | "alacritty" | "warp";
+
+export type TerminalOption = {
+	id: TerminalId,
+	label: string,
+	available: boolean,
+};

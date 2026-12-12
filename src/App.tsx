@@ -3,7 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import {
   ArrowDown, ArrowUp, ArrowUpRight, Check, CircleAlert, Copy,
   CornerDownLeft, FileText, FolderOpen, FolderPlus, Globe,
-  LoaderCircle, Settings, SlidersHorizontal, X,
+  LoaderCircle, Settings, SlidersHorizontal, Terminal, X,
 } from "lucide-react";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -111,6 +111,10 @@ function webSearchItem(query: string): SearchItem {
 
 function isWebSearchItem(item: SearchItem | undefined): boolean {
   return item?.path === WEB_SEARCH_PATH;
+}
+
+function canOpenInTerminal(item: SearchItem): boolean {
+  return item.category !== "app" && item.path !== PREFERENCES_PATH && !isWebSearchItem(item);
 }
 
 interface ResultGroup {
@@ -560,6 +564,18 @@ export function App({
         run: () => void execute("reveal", actionItem),
       });
     }
+    if (canOpenInTerminal(actionItem)) {
+      actions.push({
+        id: "open-in-terminal",
+        label: "Open in Terminal",
+        group: 0,
+        shortcut: launcherShortcuts.open_in_terminal
+          ? formatShortcutParts(launcherShortcuts.open_in_terminal)
+          : undefined,
+        icon: Terminal,
+        run: () => void execute("open_in_terminal", actionItem),
+      });
+    }
     actions.push({
       id: "search-web",
       label: "Search Web",
@@ -638,6 +654,12 @@ export function App({
     if (matchesShortcut(event, launcherShortcuts.search_web) && hasQuery) {
       event.preventDefault();
       void searchWeb();
+      return;
+    }
+
+    if (selected && canOpenInTerminal(selected) && matchesShortcut(event, launcherShortcuts.open_in_terminal)) {
+      event.preventDefault();
+      if (!event.repeat) void execute("open_in_terminal", selected);
       return;
     }
 
