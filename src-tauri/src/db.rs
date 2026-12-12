@@ -9,6 +9,7 @@ use rusqlite::{params, Connection, OptionalExtension, Result, Transaction};
 use crate::{
     core::search::{ItemKind, ItemRecord, SearchFilters},
     preferences::Appearance,
+    terminal::TerminalId,
 };
 
 const DEFAULT_OPACITY: u8 = 85;
@@ -25,6 +26,7 @@ pub struct StoredLauncherShortcuts {
     pub actions: Option<String>,
     pub reveal: Option<String>,
     pub copy_path: Option<String>,
+    pub open_in_terminal: Option<String>,
 }
 
 pub struct Database(Connection);
@@ -167,6 +169,22 @@ impl Database {
         Ok(())
     }
 
+    pub fn preferred_terminal(&self) -> Result<TerminalId> {
+        self.0.query_row(
+            "SELECT preferred_terminal FROM preferences WHERE id = 1",
+            [],
+            |row| Ok(TerminalId::from_storage(&row.get::<_, String>(0)?)),
+        )
+    }
+
+    pub fn save_preferred_terminal(&self, terminal: TerminalId) -> Result<()> {
+        self.0.execute(
+            "UPDATE preferences SET preferred_terminal = ?1 WHERE id = 1",
+            [terminal.as_str()],
+        )?;
+        Ok(())
+    }
+
     pub fn replace_roots(&mut self, paths: &[String]) -> Result<()> {
         let transaction = self.0.transaction()?;
         transaction.execute("DELETE FROM roots", [])?;
@@ -202,7 +220,8 @@ impl Database {
 
     pub fn launcher_shortcuts(&self) -> Result<StoredLauncherShortcuts> {
         self.0.query_row(
-            "SELECT shortcut_search_web, shortcut_actions, shortcut_reveal, shortcut_copy_path
+            "SELECT shortcut_search_web, shortcut_actions, shortcut_reveal, shortcut_copy_path,
+                    shortcut_open_in_terminal
              FROM preferences WHERE id = 1",
             [],
             |row| {
@@ -211,6 +230,7 @@ impl Database {
                     actions: row.get(1)?,
                     reveal: row.get(2)?,
                     copy_path: row.get(3)?,
+                    open_in_terminal: row.get(4)?,
                 })
             },
         )
@@ -222,13 +242,15 @@ impl Database {
              SET shortcut_search_web = ?1,
                  shortcut_actions = ?2,
                  shortcut_reveal = ?3,
-                 shortcut_copy_path = ?4
+                 shortcut_copy_path = ?4,
+                 shortcut_open_in_terminal = ?5
              WHERE id = 1",
             params![
                 shortcuts.search_web.as_deref(),
                 shortcuts.actions.as_deref(),
                 shortcuts.reveal.as_deref(),
                 shortcuts.copy_path.as_deref(),
+                shortcuts.open_in_terminal.as_deref(),
             ],
         )?;
         Ok(())
@@ -241,7 +263,8 @@ impl Database {
                  shortcut_search_web = NULL,
                  shortcut_actions = NULL,
                  shortcut_reveal = NULL,
-                 shortcut_copy_path = NULL
+                 shortcut_copy_path = NULL,
+                 shortcut_open_in_terminal = NULL
              WHERE id = 1",
             [],
         )?;
@@ -373,6 +396,8 @@ fn migrate_preferences(connection: &Connection) -> Result<()> {
         ("shortcut_actions", "TEXT"),
         ("shortcut_reveal", "TEXT"),
         ("shortcut_copy_path", "TEXT"),
+        ("shortcut_open_in_terminal", "TEXT"),
+        ("preferred_terminal", "TEXT NOT NULL DEFAULT 'automatic'"),
     ];
     for (name, definition) in columns {
         if !existing.iter().any(|column| column == name) {
@@ -438,6 +463,7 @@ mod tests {
         assert!(!db.defaults_seeded().unwrap());
         assert!(!db.tutorial_completed().unwrap());
         assert_eq!(db.opacity().unwrap(), DEFAULT_OPACITY);
+        assert_eq!(db.preferred_terminal().unwrap(), TerminalId::Automatic);
         assert_eq!(db.launcher_shortcuts().unwrap(), StoredLauncherShortcuts::default());
         assert_eq!(db.search_filters().unwrap(), SearchFilters::default());
 
@@ -458,11 +484,13 @@ mod tests {
         db.mark_defaults_seeded().unwrap();
         db.set_tutorial_completed(true).unwrap();
         db.save_opacity(72).unwrap();
+        db.save_preferred_terminal(TerminalId::Alacritty).unwrap();
         let custom_shortcuts = StoredLauncherShortcuts {
             search_web: Some("alt+Enter".into()),
             actions: Some("control+KeyJ".into()),
             reveal: Some("control+shift+KeyR".into()),
             copy_path: Some("control+shift+KeyP".into()),
+            open_in_terminal: Some("control+shift+KeyT".into()),
         };
         db.save_launcher_shortcuts(&custom_shortcuts).unwrap();
 
@@ -470,6 +498,7 @@ mod tests {
         assert!(reopened.defaults_seeded().unwrap());
         assert!(reopened.tutorial_completed().unwrap());
         assert_eq!(reopened.opacity().unwrap(), 72);
+        assert_eq!(reopened.preferred_terminal().unwrap(), TerminalId::Alacritty);
         assert_eq!(reopened.launcher_shortcuts().unwrap(), custom_shortcuts);
         reopened.save_opacity(10).unwrap();
         assert_eq!(reopened.opacity().unwrap(), MIN_OPACITY);

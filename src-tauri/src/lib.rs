@@ -4,6 +4,7 @@ mod icons;
 mod index;
 mod preferences;
 mod shortcut_capture;
+mod terminal;
 mod updates;
 mod watch;
 
@@ -115,6 +116,7 @@ impl Drop for FolderPicker<'_> {
 enum ItemAction {
     Open,
     Reveal,
+    OpenInTerminal,
 }
 
 #[tauri::command]
@@ -248,14 +250,14 @@ fn refresh_index(app: AppHandle) {
 async fn execute_action(app: AppHandle, path: String, action: ItemAction) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || {
         let index = app.state::<Index>();
-        {
+        let item = {
             let db = index.db.lock().unwrap();
-            let item = db.item(&path).map_err(error_message)?;
-            if !item.is_some_and(|item| in_scope(&item, &index.roots.read().unwrap())) {
-                return Err("This item is no longer indexed.".into());
-            }
-        }
-        let item_path = PathBuf::from(&path);
+            db.item(&path)
+                .map_err(error_message)?
+                .filter(|item| in_scope(item, &index.roots.read().unwrap()))
+                .ok_or("This item is no longer indexed.")?
+        };
+        let item_path = PathBuf::from(&item.path);
         if !item_path.exists() {
             Index::queue_refresh(&app, false);
             return Err("This item moved or was deleted. Beam is refreshing the index.".into());
@@ -274,6 +276,12 @@ async fn execute_action(app: AppHandle, path: String, action: ItemAction) -> Res
                 app.opener()
                     .reveal_item_in_dir(&item_path)
                     .map_err(error_message)?;
+            }
+            ItemAction::OpenInTerminal => {
+                let roots = index.roots.read().unwrap().clone();
+                let directory = terminal::working_directory(&item, &roots)?;
+                let preferred = app.state::<PreferenceState>().preferred_terminal();
+                terminal::open(&app, preferred, directory)?;
             }
         }
         hide_launcher(&app);
@@ -710,6 +718,8 @@ pub fn run() {
             set_search_filters,
             reset_search_scope,
             preferences::preferences,
+            preferences::terminal_options,
+            preferences::set_preferred_terminal,
             preferences::open_preferences,
             preferences::set_appearance,
             preferences::set_opacity,

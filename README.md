@@ -42,9 +42,12 @@ Type an app name such as `Calculator`, use the arrow keys to highlight a match, 
 | Open the searchable Actions panel | Command+K | Ctrl+K |
 | Reveal in Finder / File Explorer | Shift+Command+R | Ctrl+Shift+R |
 | Copy path | Shift+Command+C | Ctrl+Shift+C |
+| Open in Terminal | Shift+Command+T | Ctrl+Shift+T |
 | Dismiss Actions, clear search, or hide Beam | Esc | Esc |
 
-If the default shortcut is occupied, Beam tries the same combination with Shift. Use the searchable **Actions** panel to open, reveal, copy a result's path or name, or jump straight to **Search Scope…**.
+If the global launcher shortcut is occupied, Beam tries the same combination with Shift. Use the searchable **Actions** panel to open or reveal a result, copy its path or name, or jump to **Search Scope…**.
+
+**Open in Terminal** starts in the selected folder or the folder containing a selected file. Set your **Default terminal** in **Settings → General**. Beam supports Apple Terminal, Alacritty, and Warp on macOS, and Windows Terminal, Command Prompt, Alacritty, and Warp on Windows. **Automatic** uses Apple Terminal on macOS and prefers Windows Terminal on Windows, with Command Prompt as a fallback. When using Windows Terminal, configure PowerShell or a WSL distribution as its default profile to use that shell from Beam.
 
 ## Features and settings
 

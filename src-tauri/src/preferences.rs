@@ -12,6 +12,7 @@ use crate::{
     db::{clamp_opacity, Database, StoredLauncherShortcuts},
     error_message,
     index::Index,
+    terminal::{self, TerminalId, TerminalOption},
 };
 
 pub const WINDOW_LABEL: &str = "preferences";
@@ -69,6 +70,7 @@ pub enum LauncherHotkey {
     Actions,
     Reveal,
     CopyPath,
+    OpenInTerminal,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Type)]
@@ -77,12 +79,26 @@ pub struct LauncherShortcuts {
     pub actions: String,
     pub reveal: String,
     pub copy_path: String,
+    pub open_in_terminal: Option<String>,
+}
+
+impl LauncherShortcuts {
+    fn entries(&self) -> [(Option<&str>, &'static str); 5] {
+        [
+            (Some(self.search_web.as_str()), "Search the web"),
+            (Some(self.actions.as_str()), "Show Actions panel"),
+            (Some(self.reveal.as_str()), "Reveal item"),
+            (Some(self.copy_path.as_str()), "Copy path"),
+            (self.open_in_terminal.as_deref(), "Open in Terminal"),
+        ]
+    }
 }
 
 #[derive(Clone, Serialize, Type)]
 pub struct Preferences {
     appearance: Appearance,
     opacity: u8,
+    preferred_terminal: TerminalId,
     configured_shortcut: Option<String>,
     active_shortcut: Option<String>,
     launcher_shortcuts: LauncherShortcuts,
@@ -134,6 +150,9 @@ fn default_launcher_shortcut(action: LauncherHotkey) -> Shortcut {
         LauncherHotkey::Actions => Shortcut::new(Some(primary), Code::KeyK),
         LauncherHotkey::Reveal => Shortcut::new(Some(primary | Modifiers::SHIFT), Code::KeyR),
         LauncherHotkey::CopyPath => Shortcut::new(Some(primary | Modifiers::SHIFT), Code::KeyC),
+        LauncherHotkey::OpenInTerminal => {
+            Shortcut::new(Some(primary | Modifiers::SHIFT), Code::KeyT)
+        }
     }
 }
 
@@ -166,24 +185,31 @@ fn resolve_launcher_shortcuts(stored: &StoredLauncherShortcuts) -> LauncherShort
             .unwrap_or_else(|| default_launcher_shortcut(action))
             .to_string()
     };
-    LauncherShortcuts {
+    let mut shortcuts = LauncherShortcuts {
         search_web: resolve(LauncherHotkey::SearchWeb, &stored.search_web),
         actions: resolve(LauncherHotkey::Actions, &stored.actions),
         reveal: resolve(LauncherHotkey::Reveal, &stored.reveal),
         copy_path: resolve(LauncherHotkey::CopyPath, &stored.copy_path),
+        open_in_terminal: Some(resolve(
+            LauncherHotkey::OpenInTerminal,
+            &stored.open_in_terminal,
+        )),
+    };
+    if stored.open_in_terminal.is_none() {
+        let [existing @ .., (terminal, _)] = shortcuts.entries();
+        if existing.iter().any(|(shortcut, _)| *shortcut == terminal) {
+            // Older installs may already use the new default for a different action.
+            shortcuts.open_in_terminal = None;
+        }
     }
+    shortcuts
 }
 
 fn ensure_unique_launcher_shortcuts(shortcuts: &LauncherShortcuts) -> Result<(), String> {
-    let entries = [
-        (&shortcuts.search_web, "Search the web"),
-        (&shortcuts.actions, "Show Actions panel"),
-        (&shortcuts.reveal, "Reveal item"),
-        (&shortcuts.copy_path, "Copy path"),
-    ];
+    let entries = shortcuts.entries();
     for (i, (left, left_label)) in entries.iter().enumerate() {
         for (right, right_label) in entries.iter().skip(i + 1) {
-            if left == right {
+            if left.is_some() && left == right {
                 return Err(format!(
                     "That shortcut is already used by “{left_label}” / “{right_label}”."
                 ));
@@ -197,6 +223,7 @@ impl PreferenceState {
     pub fn load(app: &AppHandle, db: &Database) -> rusqlite::Result<Self> {
         let (appearance, configured_shortcut) = db.preferences()?;
         let opacity = db.opacity()?;
+        let preferred_terminal = db.preferred_terminal()?;
         let stored_launcher_shortcuts = db.launcher_shortcuts()?;
         let launcher_shortcuts = resolve_launcher_shortcuts(&stored_launcher_shortcuts);
         let tutorial_completed = db.tutorial_completed()?;
@@ -210,6 +237,7 @@ impl PreferenceState {
                 data: Preferences {
                     appearance,
                     opacity,
+                    preferred_terminal,
                     configured_shortcut,
                     active_shortcut: active.map(|shortcut| shortcut.to_string()),
                     launcher_shortcuts,
@@ -226,6 +254,10 @@ impl PreferenceState {
 
     pub fn is_recording(&self) -> bool {
         self.recording_session.load(Ordering::Acquire) != 0
+    }
+
+    pub(crate) fn preferred_terminal(&self) -> TerminalId {
+        self.settings.lock().unwrap().data.preferred_terminal
     }
 
     pub(crate) fn is_tutorial_active(&self) -> bool {
@@ -272,6 +304,41 @@ pub fn preferences(app: AppHandle) -> Preferences {
         .unwrap()
         .data
         .clone()
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn terminal_options(app: AppHandle) -> Result<Vec<TerminalOption>, String> {
+    let preferred = app.state::<PreferenceState>().preferred_terminal();
+    tauri::async_runtime::spawn_blocking(move || terminal::options(preferred))
+        .await
+        .map_err(error_message)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn set_preferred_terminal(
+    app: AppHandle,
+    terminal: TerminalId,
+) -> Result<Preferences, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        terminal::ensure_available(terminal)?;
+        let state = app.state::<PreferenceState>();
+        let mut settings = state.settings.lock().unwrap();
+        app.state::<Index>()
+            .db
+            .lock()
+            .unwrap()
+            .save_preferred_terminal(terminal)
+            .map_err(error_message)?;
+        settings.data.preferred_terminal = terminal;
+        let data = settings.data.clone();
+        drop(settings);
+        publish(&app, &data);
+        Ok(data)
+    })
+    .await
+    .map_err(error_message)?
 }
 
 #[tauri::command]
@@ -437,8 +504,17 @@ pub fn set_launcher_action_shortcut(
         LauncherHotkey::Actions => next_stored.actions = stored_value,
         LauncherHotkey::Reveal => next_stored.reveal = stored_value,
         LauncherHotkey::CopyPath => next_stored.copy_path = stored_value,
+        LauncherHotkey::OpenInTerminal => next_stored.open_in_terminal = stored_value,
     }
-    let next_resolved = resolve_launcher_shortcuts(&next_stored);
+    let mut next_resolved = resolve_launcher_shortcuts(&next_stored);
+    if next_resolved.open_in_terminal.is_none()
+        && (action == LauncherHotkey::OpenInTerminal
+            || settings.data.launcher_shortcuts.open_in_terminal.is_some())
+    {
+        // Report the conflict when editing a shortcut instead of silently unbinding it.
+        next_resolved.open_in_terminal =
+            Some(default_launcher_shortcut(LauncherHotkey::OpenInTerminal).to_string());
+    }
     ensure_unique_launcher_shortcuts(&next_resolved)?;
 
     app.state::<Index>()
@@ -510,5 +586,24 @@ mod tests {
         let mut duplicate = defaults.clone();
         duplicate.reveal = duplicate.actions.clone();
         assert!(ensure_unique_launcher_shortcuts(&duplicate).is_err());
+    }
+
+    #[test]
+    fn terminal_shortcut_keeps_existing_custom_bindings() {
+        let default = default_launcher_shortcut(LauncherHotkey::OpenInTerminal).to_string();
+        let stored = StoredLauncherShortcuts {
+            reveal: Some(default.clone()),
+            ..Default::default()
+        };
+        let shortcuts = resolve_launcher_shortcuts(&stored);
+        assert_eq!(shortcuts.reveal, default);
+        assert_eq!(shortcuts.open_in_terminal, None);
+        assert!(ensure_unique_launcher_shortcuts(&shortcuts).is_ok());
+
+        let stored = StoredLauncherShortcuts {
+            open_in_terminal: Some(default),
+            ..stored
+        };
+        assert!(ensure_unique_launcher_shortcuts(&resolve_launcher_shortcuts(&stored)).is_err());
     }
 }

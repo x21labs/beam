@@ -12,6 +12,8 @@ import {
   type Preferences,
   type PreferencesSection,
   type SearchFilters,
+  type TerminalId,
+  type TerminalOption,
 } from "./bindings";
 import {
   applyUiOpacity,
@@ -27,12 +29,14 @@ import {
 import { initialIndexStatus } from "./search-client";
 import { ShortcutKeys } from "./ShortcutKeys";
 
+const terminalKeywords = ["default terminal", "open in terminal", "Apple Terminal", "Windows Terminal", "Command Prompt", "Alacritty", "Warp"];
+
 const sections = [
   {
     value: "hotkeys" as const,
     label: "General",
     icon: Settings2,
-    keywords: ["general", "hotkeys", "shortcut", "shortcuts", "open beam", "tutorial", "launcher", "updates", "check for updates"],
+    keywords: ["general", "hotkeys", "shortcut", "shortcuts", "open beam", "tutorial", "launcher", "updates", "check for updates", ...terminalKeywords],
   },
   {
     value: "appearance" as const,
@@ -80,6 +84,7 @@ const launcherHotkeyItems: { key: LauncherHotkey; title: string; subtitle: strin
     subtitle: mac ? "Show selected item in Finder" : "Show selected item in File Explorer",
   },
   { key: "copy_path", title: "Copy path", subtitle: "Copy selected item’s full path" },
+  { key: "open_in_terminal", title: "Open in Terminal", subtitle: "Open selected folder or file location in your default terminal" },
 ];
 
 const modifierKeys = new Set(["Alt", "AltGraph", "Control", "Meta", "Shift"]);
@@ -143,6 +148,8 @@ export function PreferencesPanel({ settings, onChange }: PreferencesProps) {
   const [error, setError] = useState("");
   const [checkingForUpdates, setCheckingForUpdates] = useState(false);
   const [updateError, setUpdateError] = useState("");
+  const [terminals, setTerminals] = useState<TerminalOption[] | null>(null);
+  const [terminalDiscoveryError, setTerminalDiscoveryError] = useState("");
   const [opacityDraft, setOpacityDraft] = useState<number | null>(null);
   const recordingSession = useRef<RecordingSession>(null);
   const nextSessionId = useRef(0);
@@ -251,7 +258,7 @@ export function PreferencesPanel({ settings, onChange }: PreferencesProps) {
           onChange(updated);
           const shown = updated.launcher_shortcuts[action];
           const item = launcherHotkeyItems.find((entry) => entry.key === action);
-          showToast(`${item?.title ?? "Shortcut"} updated`, formatShortcutParts(shown));
+          showToast(`${item?.title ?? "Shortcut"} updated`, shown ? formatShortcutParts(shown) : undefined);
         }
       }
     } catch (reason) {
@@ -397,7 +404,7 @@ export function PreferencesPanel({ settings, onChange }: PreferencesProps) {
     : null;
   const hasCustomShortcuts = settings.configured_shortcut !== null
     || launcherHotkeyItems.some(
-      ({ key }) => settings.launcher_shortcuts[key].toLowerCase() !== defaultLauncherShortcuts[key].toLowerCase(),
+      ({ key }) => settings.launcher_shortcuts[key]?.toLowerCase() !== defaultLauncherShortcuts[key]?.toLowerCase(),
     );
 
   const showGlobal = settingVisible(
@@ -414,6 +421,7 @@ export function PreferencesPanel({ settings, onChange }: PreferencesProps) {
     "tutorial", "first-run", "guide", "walkthrough", "show tutorial",
   );
   const showUpdates = settingVisible(navQuery, "General", "updates", "check for updates");
+  const showTerminal = settingVisible(navQuery, "General", ...terminalKeywords);
   const visibleThemes = themes.filter(({ label, description }) =>
     settingVisible(navQuery, "Appearance", label, description, "theme"),
   );
@@ -423,8 +431,32 @@ export function PreferencesPanel({ settings, onChange }: PreferencesProps) {
     "opacity", "transparency", "translucent", "launcher opacity", "glass",
   );
   const sectionVisible = visibleSections.some((entry) => entry.value === section);
-  const generalHasRows = showGlobal || visibleLauncherHotkeys.length > 0 || showTutorial || showUpdates;
+  const generalHasRows = showGlobal || visibleLauncherHotkeys.length > 0 || showTutorial || showUpdates || showTerminal;
   const appearanceHasRows = visibleThemes.length > 0 || showOpacity;
+  const terminalVisible = sectionVisible && section === "hotkeys" && showTerminal;
+  const selectedTerminal = terminals?.find((terminal) => terminal.id === settings.preferred_terminal);
+
+  useEffect(() => {
+    if (!terminalVisible) return;
+    let request = 0;
+    function refreshTerminals() {
+      const current = ++request;
+      void commands.terminalOptions().then((options) => {
+        if (current !== request) return;
+        setTerminals(options);
+        setTerminalDiscoveryError("");
+      }).catch(() => {
+        if (current !== request) return;
+        setTerminalDiscoveryError("Couldn’t detect installed terminals. Reopen Settings to try again.");
+      });
+    }
+    refreshTerminals();
+    window.addEventListener("focus", refreshTerminals);
+    return () => {
+      ++request;
+      window.removeEventListener("focus", refreshTerminals);
+    };
+  }, [terminalVisible, settings.preferred_terminal]);
 
   return (
     <main className="preferences">
@@ -566,7 +598,9 @@ export function PreferencesPanel({ settings, onChange }: PreferencesProps) {
                               className={"hotkey-input" + (isRowRecording ? " is-recording" : "")}
                               disabled={busy}
                               title="Click to record a new shortcut"
-                              aria-label={`${title} shortcut ${formatShortcut(activeValue)}. Click to record a new shortcut.`}
+                              aria-label={activeValue
+                                ? `${title} shortcut ${formatShortcut(activeValue)}. Click to record a new shortcut.`
+                                : `No ${title} shortcut set. Click to record a shortcut.`}
                               onClick={() => void startRecording(key)}
                             >
                               {isRowRecording ? (
@@ -574,14 +608,52 @@ export function PreferencesPanel({ settings, onChange }: PreferencesProps) {
                                   <span className="record-dot" aria-hidden="true" />
                                   Recording…
                                 </span>
-                              ) : (
+                              ) : activeValue ? (
                                 <ShortcutKeys keys={formatShortcutParts(activeValue)} />
+                              ) : (
+                                <span className="hotkey-input-placeholder">Record…</span>
                               )}
                             </button>
                           </div>
                         </div>
                       );
                     })}
+                  </div>
+                </>
+              )}
+
+              {showTerminal && (
+                <>
+                  <h2 className="preferences-section-label">Terminal</h2>
+                  <div className="preference-card">
+                    <label className="hotkey-row">
+                      <span className="hotkey-row-meta">
+                        <span className="hotkey-row-title">Default terminal</span>
+                        <span className="hotkey-row-subtitle">Used by Open in Terminal</span>
+                      </span>
+                      <select
+                        className="terminal-select"
+                        value={settings.preferred_terminal}
+                        disabled={busy || recording || (!terminals && !terminalDiscoveryError)}
+                        onChange={(event) => {
+                          const terminal = event.target.value as TerminalId;
+                          void run(() => commands.setPreferredTerminal(terminal));
+                        }}
+                      >
+                        {!terminals && <option value="automatic">Automatic</option>}
+                        {!selectedTerminal && settings.preferred_terminal !== "automatic" && (
+                          <option value={settings.preferred_terminal} disabled>
+                            {terminalDiscoveryError ? "Saved terminal" : "Detecting terminals…"}
+                          </option>
+                        )}
+                        {terminals?.map(({ id, label, available }) => (
+                          <option key={id} value={id} disabled={!available}>
+                            {available ? label : `${label} (Unavailable)`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {terminalDiscoveryError && <p className="preference-feedback" role="alert">{terminalDiscoveryError}</p>}
                   </div>
                 </>
               )}
