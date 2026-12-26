@@ -22,7 +22,7 @@ You can also change shortcuts for Actions, web search, revealing a file, copying
 
 ## Start at login
 
-On first launch, the installed app enables **General → Startup → Open at login**. Beam starts in the menu bar or tray at sign-in. Turn the switch off to start Beam manually. Use your shortcut to bring up the launcher. The startup switch is disabled in development builds.
+On first launch, the installed app enables **General → Startup → Open at login**. Beam starts in the menu bar or tray at sign-in. Turn the switch off to start Beam manually. Use your shortcut to bring up the launcher. The first-run tour and General settings share this switch. Once you turn it off, reopening Beam or replaying the tour leaves it off. In development builds, enabling the switch requires Beam in a standard install location.
 
 ## Adjust the appearance
 

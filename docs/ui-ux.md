@@ -73,7 +73,7 @@ Open from the tray or menu bar. Show the Dock or taskbar entry while open, then 
 
 | Destination | Search in All or Apps | Layout and behavior |
 | --- | --- | --- |
-| General | `beam settings`, `hotkeys` | Stack Hotkeys, Search Ranking, Startup and Help. Click to record. Put Reset Hotkeys in the header. Learning and search preferences default on independently. Confirm history clearing. Enable Open at login on first launch of the installed app. Show only the label and switch, read-only in development. Include Default terminal and Tutorial. |
+| General | `beam settings`, `hotkeys` | Stack Hotkeys, Search Ranking, Startup and Help. Click to record. Put Reset Hotkeys in the header. Learning and search preferences default on independently. Confirm history clearing. Enable Open at login on first launch of the installed app. Keep the switch editable and in sync with the tour. Include Default terminal and Tutorial. |
 | Appearance | `theme` | Preview Dark, Light and System in three columns above launcher opacity. |
 | Search Scope | `indexing` | Live counts, Search Folders and Result Types. |
 | Plugins | `plugins` | Show the catalog. A plugin name with `settings` or `configure` opens its settings even when disabled. |
@@ -89,7 +89,7 @@ Place the two reset choices at the end of General. Describe what each keeps befo
 
 ### Tutorial
 
-Dock the first-run panel below search. Reserve at least 276 px for a 22 px heading, 16 px instructions, keycaps and navigation. Keep search usable. In **Meet Beam**, show the active launcher and Actions shortcuts. Advance on a new search or Next. **Make it yours** immediately applies language, startup and folder changes. **Extend Beam** opens the plugin registry or Beam AI connection settings on request.
+Dock the first-run panel below search. Reserve at least 276 px for a 22 px heading, 16 px instructions, keycaps and navigation. Keep search usable. In **Meet Beam**, show the active launcher and Actions shortcuts. Advance on a new search or Next. **Make it yours** immediately applies language, startup and folder changes. **Extend Beam** uses the Beam AI logo and opens the plugin registry or Beam AI connection settings on request.
 
 Tab moves between controls during the tour. Keep ⌘J or Ctrl+J available for Quick AI. Esc works normally. Preserve the step when hiding the launcher or opening Settings. Skip and Done save completion. Replay from General → Help.
 

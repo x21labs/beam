@@ -37,7 +37,7 @@ On macOS the non-activating `NSPanel` uses `NSFloatingWindowLevel` to leave inpu
 
 [Preferences](../src-tauri/src/preferences.rs) separates saved and registered shortcuts. Try the saved binding, Alt/Option+Space, then its Shift variant. Display an unavailable binding alongside its fallback. Conflicts preserve the current registration. Broadcast appearance via `beam://preferences-changed`.
 
-`tauri-plugin-autostart` registers the current executable with `--background` via Launch Agent or `HKCU\…\Run`. Register once when seeding a new profile, skipping resets. Read subsequent status from the OS. Development builds set `can_set_open_at_login` false and reject edits to protect the installed login entry.
+`tauri-plugin-autostart` registers the current executable with `--background` via Launch Agent or `HKCU\…\Run`. Register once when seeding a new profile, skipping resets. Read subsequent status from the OS. Development builds skip automatic registration. An explicit opt-in uses the same login entry name and arguments with the executable from the default installation directory, since the development executable requires Vite.
 
 Opening Quick AI transfers the search text into the composer. The destination owns focus as soon as it mounts. Back returns directly to search.
 

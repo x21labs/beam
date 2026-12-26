@@ -114,22 +114,54 @@ pub struct Preferences {
     active_shortcut: Option<String>,
     launcher_shortcuts: LauncherShortcuts,
     open_at_login: bool,
-    can_set_open_at_login: bool,
     tutorial_completed: bool,
     reset_ui: bool,
     section: PreferencesSection,
 }
 
-// Autostart registers the current executable. A dev server won't be running at login.
-const CAN_SET_OPEN_AT_LOGIN: bool = !tauri::is_dev();
-
 pub(crate) fn enable_login_on_first_launch(app: &AppHandle) {
     use tauri_plugin_autostart::ManagerExt;
-    if CAN_SET_OPEN_AT_LOGIN {
+    if !tauri::is_dev() {
         if let Err(error) = app.autolaunch().enable() {
             eprintln!("Could not enable Open at login: {error}");
         }
     }
+}
+
+// The Tauri plugin registers the running executable. A dev binary depends on
+// Vite, so explicit opt-ins from development must point to an installed copy.
+// Status and removal use the same entry name regardless of the executable.
+fn enable_installed_beam(app: &AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    let paths = [
+        Some(std::path::PathBuf::from("/Applications")),
+        app.path()
+            .home_dir()
+            .ok()
+            .map(|home| home.join("Applications")),
+    ]
+    .map(|root| root.map(|dir| dir.join("Beam.app/Contents/MacOS/beam")));
+    #[cfg(windows)]
+    let paths = [app
+        .path()
+        .local_data_dir()
+        .ok()
+        .map(|dir| dir.join("Beam/beam.exe"))];
+    #[cfg(not(any(target_os = "macos", windows)))]
+    let paths: [Option<std::path::PathBuf>; 0] = [];
+
+    let executable = paths.into_iter().flatten().find(|path| path.is_file());
+    let path = executable.as_ref().and_then(|path| path.to_str()).ok_or_else(|| {
+        crate::i18n::tr("Install Beam in its default location to enable Open at login from a development build.")
+    })?;
+    auto_launch::AutoLaunchBuilder::new()
+        .set_app_name(&app.package_info().name)
+        .set_app_path(path)
+        .set_windows_enable_mode(auto_launch::WindowsEnableMode::CurrentUser)
+        .set_args(&["--background"])
+        .build()
+        .and_then(|entry| entry.enable())
+        .map_err(error_message)
 }
 
 fn open_at_login_enabled(app: &AppHandle) -> bool {
@@ -279,7 +311,6 @@ impl PreferenceState {
                     active_shortcut: active.map(|shortcut| shortcut.to_string()),
                     launcher_shortcuts,
                     open_at_login: open_at_login_enabled(app),
-                    can_set_open_at_login: CAN_SET_OPEN_AT_LOGIN,
                     tutorial_completed,
                     section: PreferencesSection::Hotkeys,
                 },
@@ -346,12 +377,10 @@ pub fn preferences(window: WebviewWindow) -> Preferences {
 pub fn set_open_at_login(app: AppHandle, enabled: bool) -> Result<Preferences, String> {
     use tauri_plugin_autostart::ManagerExt;
 
-    if !CAN_SET_OPEN_AT_LOGIN {
-        return Err("Change Open at login in the installed Beam app.".into());
-    }
-
     let manager = app.autolaunch();
-    if enabled {
+    if enabled && tauri::is_dev() {
+        enable_installed_beam(&app)?;
+    } else if enabled {
         manager.enable().map_err(error_message)?;
     } else {
         manager.disable().map_err(error_message)?;

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ArrowUpRight, FolderPlus, Folders, Languages, Power, Puzzle, Sparkles } from "lucide-react";
+import { ArrowUpRight, FolderPlus, Folders, Languages, Power, Puzzle } from "lucide-react";
 import { commands, type Preferences, type PreferencesSection } from "./bindings";
+import beamAiLogo from "../packages/ai-chat/icon.webp";
 import { AI_CHAT_ID } from "./ai/access";
 import { t } from "./i18n.ts";
 import { errorMessage, formatShortcutParts, mac } from "./preferences-client";
@@ -95,7 +96,7 @@ export function Tutorial({ settings, folderCount, step, onStep, onChange }: Tuto
           <Power size={16} aria-hidden />
           <span>{t("Open at login")}</span>
           <Switch aria-label={t("Open at login")} checked={settings.open_at_login}
-            disabled={busy || !settings.can_set_open_at_login}
+            disabled={busy}
             onCheckedChange={enabled => void run(async () => onChange(await commands.setOpenAtLogin(enabled)))} />
         </div>
         <div>
@@ -117,7 +118,7 @@ export function Tutorial({ settings, folderCount, step, onStep, onChange }: Tuto
             <ArrowUpRight size={15} aria-hidden />
           </button>
           <button disabled={busy} onClick={() => openSettings({ plugin: AI_CHAT_ID })}>
-            <Sparkles size={18} aria-hidden />
+            <img src={beamAiLogo} width={20} height={20} alt="" />
             <span><strong>{t("Set up Beam AI")}</strong>{t("Connect a local or hosted model.")}</span>
             <ArrowUpRight size={15} aria-hidden />
           </button>

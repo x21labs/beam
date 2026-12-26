@@ -207,7 +207,7 @@ export function GeneralPreferences({ settings, matches, shortcuts, busy, error, 
               <div className="toggle-row is-first">
                 <strong>{t("Open at login")}</strong>
                 <Switch aria-label={t("Open at login")} checked={settings.open_at_login}
-                  disabled={!settings.can_set_open_at_login || busy || recording} onCheckedChange={(enabled) => {
+                  disabled={busy || recording} onCheckedChange={(enabled) => {
                     void run(
                       () => commands.setOpenAtLogin(enabled),
                       () => showToast(enabled ? t("Opens at login") : t("Won’t open at login")),

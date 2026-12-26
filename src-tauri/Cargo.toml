@@ -7,6 +7,7 @@ edition = "2021"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+auto-launch = "0.6"
 dom_query = "0.30"
 tokio = { version = "1", features = ["macros", "time", "sync", "net", "io-util"] }
 getrandom = "0.4"

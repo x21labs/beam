@@ -12,7 +12,7 @@ If the shortcut opens another app, choose **Open Beam** from the menu bar or sys
 
 ## Take the first-run tour
 
-The tour sits below the search bar. Start a search or select **Next** to move from **Meet Beam** to **Make it yours**. Choose a language, change **Open at login**, or add a folder to file search. Changes take effect immediately.
+The tour sits below the search bar. Start a search or select **Next** to move from **Meet Beam** to **Make it yours**. Choose a language, turn off **Open at login** (on by default for new installs), or add a folder to file search. Changes take effect immediately.
 
 In **Extend Beam**, choose **Browse plugins** or **Set up Beam AI** to open Settings. Both are optional. Summon Beam again to return to the same step. Choose **Skip** or **Done** to finish and keep your changes.
 
