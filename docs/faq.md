@@ -12,6 +12,14 @@ Beam supports Apple silicon and Intel Macs, and Windows x64 PCs. [Download Beam]
 
 Beam is under development. Apple hasn’t notarized the Mac app, and the Windows installer is unsigned. Check the download source and follow the [installation guide](https://beam.x21labs.com/docs/install) for your platform. Stop if your computer reports malware or a damaged file.
 
+## Can I skip or replay the first-run tour?
+
+Yes. **Skip** keeps your changes. To replay the [three-step tour](quickstart.md#take-the-first-run-tour), open **Settings → General → Help** and choose **Show** beside **Tutorial**. If you already finished an earlier tour, updating Beam won’t start it again.
+
+## How do I stop Beam from opening at login?
+
+Turn off **Open at login** in step two of the tour or under **Settings → General → Startup**. New installations start Beam in the menu bar or system tray at sign-in. Replaying the tour keeps your choice.
+
 ## Where is my desktop widget?
 
 New plugins show their widgets automatically. Open [Settings → Widgets](plugins.md#desktop-widgets) and find the plugin’s card. If widgets are temporarily hidden, choose **Show All**. If you chose **Hide Widget** in the right-click menu, turn that widget back on individually. Make sure the plugin and widget are on. If you see a narrow bar with the widget’s name, click it to expand the card. Unpinned cards sit behind app windows while Beam runs. Reveal the desktop or click the pin to keep a card on top. If it was on another monitor, open the widget’s **…** menu in Settings and choose **Reset Position**.

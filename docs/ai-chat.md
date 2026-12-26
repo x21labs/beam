@@ -17,7 +17,7 @@ For redirects such as 301 or 308, enter the final Base URL. For a 404, check the
 
 Use **New Chat** (pencil) or **Chat History** (clock) in the top bar of any chat. Open **…** for **Beam AI Settings** and, in Quick AI, **Open in Separate Window**. The Actions shortcut (⌘K or Ctrl+K by default) opens the same menu.
 
-To review a question first, type it in Beam’s search bar and press **Tab**. Beam AI opens inline with an editable draft. Press **Enter** to send it.
+To review a question first, type it in Beam’s search bar and choose **Quick AI**. You can also press **Tab** after completing or skipping the first-run tour. Beam AI opens inline with an editable draft. Press **Enter** to send it.
 
 Hiding the launcher for 10 seconds stops inline replies and clears unsent drafts. Use **Keep on screen** or a separate chat window to continue while switching apps.
 

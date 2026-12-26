@@ -81,13 +81,13 @@ export function ShortcutsSection({ locale = "en", compact = false }: LanguagePro
     },
     {
       action: t("Ask Beam AI"),
-      detail: t("Type a question in the launcher and review it in chat before sending"),
+      detail: t("Review your search as a draft. During the tour, Tab moves between controls."),
       mac: ["Tab"],
       win: ["Tab"],
     },
     {
-      action: t("Quick AI in a plugin"),
-      detail: t("Open the chat panel in a supported plugin"),
+      action: t("Open Quick AI"),
+      detail: t("Use it in the launcher, during the tour or in a supported plugin"),
       mac: ["⌘", "J"],
       win: ["Ctrl", "J"],
     },

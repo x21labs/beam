@@ -20,6 +20,14 @@ export function FaqSection({ locale = "en" }: LanguageProps) {
       guide: installGuidePath,
     },
     {
+      question: t("Can I skip the first-run tour?"),
+      answer: t("Yes. Skip keeps any changes you made. To replay the tour, open Settings → General → Help and choose Show beside Tutorial."),
+    },
+    {
+      question: t("How do I stop Beam from opening at login?"),
+      answer: t("New installs start Beam in the menu bar or system tray at login. Turn off Open at login in step two of the tour or in Settings → General → Startup."),
+    },
+    {
       question: t("Does Beam work offline?"),
       answer: t("Yes. You can launch apps, search local files, preview documents and run local plugin commands offline. Public webpage reading, web searches, hosted models, plugin downloads and update checks need an internet connection."),
     },

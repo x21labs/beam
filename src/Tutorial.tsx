@@ -17,7 +17,7 @@ interface TutorialProps {
   onChange: (settings: Preferences) => void;
 }
 
-export function Tutorial({ settings, folderCount, step, onStep, onChange }: TutorialProps) {
+export default function Tutorial({ settings, folderCount, step, onStep, onChange }: TutorialProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const titles = [t("Meet Beam"), t("Make it yours"), t("Extend Beam")];
@@ -110,7 +110,7 @@ export function Tutorial({ settings, folderCount, step, onStep, onChange }: Tuto
       </div>}
 
       {step === 3 && <>
-        <p className="tutorial-desc">{t("Both are optional. You can set them up later in Settings.")}</p>
+        <p className="tutorial-desc">{t("You can add plugins and connect a model now or later in Settings.")}</p>
         <div className="tutorial-links">
           <button disabled={busy} onClick={() => openSettings("browse_plugins")}>
             <Puzzle size={18} aria-hidden />

@@ -173,7 +173,7 @@ export const messages = {
   "Choose Open Beam from the system tray to bring Beam back.": "在系统托盘中选择“打开 Beam”即可再次唤出 Beam。",
   "Make it yours": "按你的习惯设置",
   "Extend Beam": "扩展 Beam",
-  "Both are optional. You can set them up later in Settings.": "以下两项均为可选，也可以稍后在设置中配置。",
+  "You can add plugins and connect a model now or later in Settings.": "你可以现在添加插件、连接模型，也可以稍后在设置中操作。",
   "Browse plugins": "浏览插件",
   "Add commands and desktop widgets.": "添加命令和桌面 widget。",
   "Set up Beam AI": "设置 Beam AI",

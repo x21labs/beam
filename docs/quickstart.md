@@ -5,8 +5,8 @@ Beam is a keyboard launcher for macOS and Windows. Start with one search, then t
 ## Open the launcher
 
 1. [Install Beam](install.md) and open the app.
-2. Press **Option+Space** on Mac or **Alt+Space** on Windows to show or hide the search bar.
-3. Type the name of an app, such as `Calculator`. Use the arrow keys to select the app and press **Enter**.
+2. Type the name of an app, such as `Calculator`. Use the arrow keys to select the app and press **Enter**.
+3. Press **Option+Space** on Mac or **Alt+Space** on Windows to return to Beam.
 
 If the shortcut opens another app, choose **Open Beam** from the menu bar or system tray. Open **Settings → General → Hotkeys** to [change the shortcut](configuration.md#change-a-shortcut).
 
@@ -36,4 +36,4 @@ Try `ext:pdf in:downloads` if you have a PDF in Downloads. You can also type par
 
 ## Make it yours
 
-Type `beam settings` and press **Enter**. Choose [which folders to search](configuration.md#choose-folders-and-file-types), set a theme, or [install a plugin](plugins.md). To revisit the first-run tour, open **Settings → General → Help → Tutorial**.
+Type `beam settings` and press **Enter**. Choose [which folders to search](configuration.md#choose-folders-and-file-types), set a theme, or [install a plugin](plugins.md). To revisit the tour, search Settings for `tour` and choose **Show** beside **Tutorial**.

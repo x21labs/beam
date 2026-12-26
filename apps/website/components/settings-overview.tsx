@@ -32,7 +32,7 @@ export function SettingsOverview({ locale = "en" }: LanguageProps) {
       items: [
         t("Follow your system language or choose English or Simplified Chinese"),
         t("Record a shortcut to open Beam or run an action"),
-        t("Open at login quietly in the menu bar or system tray"),
+        t("Turn Open at login on or off and replay the first-run tour"),
         t("Choose your preferred terminal for opening folders"),
         t("Pause learning or clear your local search history"),
       ],

@@ -27,6 +27,21 @@ test("changing the interface language preserves command names, aliases and short
   }
 });
 
+test("the first-run tour and startup switch are searchable in both languages", () => {
+  try {
+    applyLocale("en");
+    for (const query of ["tutorial", "tour", "onboarding"]) {
+      assert.ok(searchSettings(query, true).showTutorial);
+    }
+    assert.ok(searchSettings("Open at login", false).showOpenAtLogin);
+    applyLocale("zh-CN");
+    assert.ok(searchSettings("使用教程", false).showTutorial);
+    assert.ok(searchSettings("登录时启动", true).showOpenAtLogin);
+  } finally {
+    applyLocale("en");
+  }
+});
+
 test("Chinese interface and native menus keep widget in English", () => {
   for (const [key, translation] of Object.entries({ ...native, ...messages })) {
     if (/\bwidgets?\b/i.test(key)) assert.match(translation, /\bwidget\b/, key);

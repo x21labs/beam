@@ -71,7 +71,7 @@ export function searchSettings(query: string, mac: boolean) {
   const showTerminal = general("Startup", "Default terminal", ...terminalKeywords);
   const showStartup = showOpenAtLogin || showTerminal;
   const showReset = general("Reset Beam", "reset settings", "factory reset", "erase all data", "delete all data", "start over");
-  const showTutorial = general("Help", "Tutorial", "first-run", "guide", "walkthrough", "show tutorial");
+  const showTutorial = general("Help", "Tutorial", "first-run tour", "onboarding", "guide", "walkthrough", "show tutorial");
 
   const visibleThemes = themes.filter(({ label, description }) =>
     matches("Appearance", "Theme", label, description),

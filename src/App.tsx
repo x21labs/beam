@@ -36,8 +36,8 @@ import {
 import { defaultLauncherShortcuts, errorMessage, formatShortcut, formatShortcutParts, isEmptyBackspace, mac, matchesShortcut } from "./preferences-client";
 import type { ActivePluginTarget } from "./plugins/usePluginSession";
 import { initialIndexStatus } from "./search-client";
-import { Tutorial } from "./Tutorial";
 
+const Tutorial = lazy(() => import("./Tutorial"));
 const PluginView = lazy(() => import("./plugins/PluginView"));
 
 const native = isTauri();
@@ -651,13 +651,15 @@ export function App({
         </div>
 
         {showTutorial && (
-          <Tutorial
-            settings={settings}
-            folderCount={index.roots.length}
-            step={tutorialStep}
-            onStep={setTutorialStep}
-            onChange={onPreferencesChange}
-          />
+          <Suspense fallback={<div className="tutorial-tip" aria-hidden="true" />}>
+            <Tutorial
+              settings={settings}
+              folderCount={index.roots.length}
+              step={tutorialStep}
+              onStep={setTutorialStep}
+              onChange={onPreferencesChange}
+            />
+          </Suspense>
         )}
         {prompt && notice}
         {showResults && !prompt && (

@@ -13,7 +13,7 @@ const PAGES: &[Destination] = &[
         key: "settings",
         name: "Settings",
         subtitle: "General, shortcuts, startup and help",
-        keywords: "general hotkeys shortcuts startup login tutorial help terminal autostart search ranking history privacy learn from opened items remember search preferences reset erase data",
+        keywords: "general hotkeys shortcuts startup login tutorial tour onboarding help terminal autostart search ranking history privacy learn from opened items remember search preferences reset erase data",
         section: PreferencesSection::Hotkeys,
     },
     Destination {

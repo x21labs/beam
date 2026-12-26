@@ -45,7 +45,7 @@ Use self-hosted Geist Sans (`geist`) with light weights and Lucide icons. Round 
 | Summon | Show on launch unless started with `--background` or `--hidden`. Center on the focused window’s display, including full-screen apps. On the Windows desktop, follow the pointer. |
 | Empty | Show a translucent bar with the mark and “Search Beam…” on the left. Show [Favorites](#favorites-and-file-previews) when available. |
 | Typing | Expand `launcher-shell` downward with a composited transition. Keep the last results visible until replacements arrive. Offer All, Apps and Files. Keep Search Scope in Settings and Actions. |
-| Quick AI | Tab or **Quick AI** turns the query into an unsent draft. |
+| Quick AI | **Quick AI**, ⌘J or Ctrl+J turns the query into an unsent draft. Tab also works outside the first-run tour. |
 | Blur | Clear ordinary search, selection, prompts and scope. [Plugin sessions](#plugins) have separate retention rules. |
 | Feedback | Distinguish indexing, searching, no matches and errors. Place alerts above the footer or inside the collapsed bar. Differentiate disabled controls. Respect reduced motion. |
 

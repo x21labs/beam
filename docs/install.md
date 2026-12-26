@@ -23,7 +23,9 @@ Get Beam from [Downloads](https://beam.x21labs.com/#download) or [x21labs/beam o
 
 ## First search
 
-Press **Option+Space** on Mac or **Alt+Space** on Windows. Type `Calculator`, select the app with the arrow keys and press **Enter**. Press **Esc** to hide Beam.
+The [first-run tour](quickstart.md#take-the-first-run-tour) appears below the search bar. Type `Calculator`, select the app with the arrow keys and press **Enter**. Press **Option+Space** on Mac or **Alt+Space** on Windows to return to Beam.
+
+New installs open Beam at login. To start Beam manually, turn off **Open at login** in the second step or in **Settings → General → Startup**.
 
 If the shortcut doesn’t work, choose **Open Beam** from the menu bar or system tray. You can change it in **Settings → General → Hotkeys**.
 

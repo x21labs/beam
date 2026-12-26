@@ -21,7 +21,7 @@ export default function Documentation() {
       <a className="docs-start" href="/docs/quickstart">
         <div>
           <h2>Quickstart <ArrowRight size={20} aria-hidden="true" /></h2>
-          <p>Launch an app, copy a calculation and find your first file.</p>
+          <p>Take the first-run tour, launch an app and find your first file.</p>
         </div>
         <div className="docs-keys" aria-hidden="true">
           <div><span>Mac</span><kbd>⌥</kbd><kbd>Space</kbd></div>
