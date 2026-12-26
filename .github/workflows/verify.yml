@@ -26,3 +26,17 @@ jobs:
       - run: node --test tests/*.test.mjs apps/website/scripts/catalog.test.mjs
       - run: pnpm build
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+  windows-apps:
+    name: Windows app discovery
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check discovery, folder persistence and live updates
+        run: >-
+          cargo test --locked --manifest-path src-tauri/Cargo.toml --lib --
+          windows_apps:: application_folders_survive_file_edits_until_scope_reset
+          application_events_update_search_without_file_roots

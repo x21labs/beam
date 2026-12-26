@@ -2,7 +2,7 @@
 
 ## Publishing
 
-Pushing a version tag such as `v0.1.28` to the source repository (`x21labs/beam`) starts the [desktop workflow](../.github/workflows/desktop.yml). It builds installers and publishes them to [GitHub Releases](https://github.com/x21labs/beam/releases) after all three builds pass. Workflow jobs are guarded to `x21labs/beam` so forked repositories do not run release Actions.
+Pushing a version tag such as `v0.1.29` to the source repository (`x21labs/beam`) starts the [desktop workflow](../.github/workflows/desktop.yml). It builds installers and publishes them to [GitHub Releases](https://github.com/x21labs/beam/releases) after all three builds pass. Workflow jobs are guarded to `x21labs/beam` so forked repositories do not run release Actions.
 
 | Platform | Download |
 | --- | --- |
@@ -12,16 +12,16 @@ Pushing a version tag such as `v0.1.28` to the source repository (`x21labs/beam`
 
 ## Publish a version
 
-Update the root `package.json`, `src-tauri/tauri.conf.json`, the Beam package in `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`, and the fallback in `apps/website/lib/release.ts`. Run `node --test tests/releaseVersion.test.mjs` before committing and tagging. For version `0.1.28`, the tag is `v0.1.28`.
+Update the root `package.json`, `src-tauri/tauri.conf.json`, the Beam package in `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`, and the fallback in `apps/website/lib/release.ts`. Run `node --test tests/releaseVersion.test.mjs` before committing and tagging. For version `0.1.29`, the tag is `v0.1.29`.
 
 ```sh
-git tag -a v0.1.28 -m "Beam v0.1.28"
-git push upstream v0.1.28
+git tag -a v0.1.29 -m "Beam v0.1.29"
+git push upstream v0.1.29
 ```
 
 The three build jobs validate the release version, packaged architecture and built-in Beam AI worker. They reject bundled plugin archives. Windows and Intel Mac jobs also verify that first launch and restart leave the downloaded plugin list and live search grants empty. The Intel runner cross-compiles the Apple silicon DMG and checks its contents without launching it.
 
-[Verify Beam](../.github/workflows/verify.yml) runs the full suites on pull requests or manual dispatch, including plugin updates, rollback, removal and reinstall. The website deployment compares the published catalog, download manifest and all three installers with the staged files.
+[Verify Beam](../.github/workflows/verify.yml) runs on pull requests and manual dispatch. Windows checks app discovery, custom folders and live updates. macOS runs the full suites, including plugin updates, rollback, removal and reinstall. The website deployment compares the published catalog, download manifest and all three installers with the staged files.
 
 The release job publishes after the required checks pass. It can resume a draft if an upload is interrupted. A rerun verifies the assets on an already-published release without replacing them.
 
@@ -47,13 +47,12 @@ To inspect the package locally, run `pnpm --filter @x21labs/beam-plugin-sdk buil
 
 ## Release notes
 
-### Unreleased
+### Beam 0.1.29
 
 - Windows finds more apps installed on secondary drives and picks up changes while Beam is running. Use **Search Scope → Add Folder → Add Application Folder** for apps Windows does not register clearly.
 - New installations open Beam at login by default. Change this in **Settings → General → Startup**.
 - **Plugins** opens on **Registry**, followed by **Installed**. Each tab keeps its own search without separate status and permission filters. Install and update buttons show download progress in place.
 - New plugins show their desktop widgets automatically. Plugins tagged **Beam AI** in Beam and on the website enable tool calls unless you previously turned them off.
-
 - Settings checks for plugin updates automatically and shows a red dot beside **Plugins** when an update is available. **Check for Updates** still refreshes the list immediately.
 
 ### Beam 0.1.28
