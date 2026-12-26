@@ -10,6 +10,12 @@ Beam is a keyboard launcher for macOS and Windows. Start with one search, then t
 
 If the shortcut opens another app, choose **Open Beam** from the menu bar or system tray. Open **Settings → General → Hotkeys** to [change the shortcut](configuration.md#change-a-shortcut).
 
+## Take the first-run tour
+
+The tour sits below the search bar. Start a search or select **Next** to move from **Meet Beam** to **Make it yours**. Choose a language, change **Open at login**, or add a folder to file search. Changes take effect immediately.
+
+In **Extend Beam**, choose **Browse plugins** or **Set up Beam AI** to open Settings. Both are optional. Summon Beam again to return to the same step. Choose **Skip** or **Done** to finish and keep your changes.
+
 ## Try a plugin
 
 Open **Settings → Plugins** and install a plugin from the **Registry** tab. Try an example from its Overview in the launcher.

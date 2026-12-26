@@ -29,12 +29,11 @@ import {
   type ItemAction,
   type LauncherItem as Row,
   type LauncherResponse,
-  type LauncherShortcuts,
   type Preferences,
   type SearchItem,
   type SearchScope,
 } from "./bindings";
-import { errorMessage, formatShortcut, formatShortcutParts, isEmptyBackspace, mac, matchesShortcut } from "./preferences-client";
+import { defaultLauncherShortcuts, errorMessage, formatShortcut, formatShortcutParts, isEmptyBackspace, mac, matchesShortcut } from "./preferences-client";
 import type { ActivePluginTarget } from "./plugins/usePluginSession";
 import { initialIndexStatus } from "./search-client";
 import { Tutorial } from "./Tutorial";
@@ -71,18 +70,15 @@ function isWebSearchItem(item?: Row) {
 }
 
 export function App({
-  shortcut,
-  launcherShortcuts,
-  tutorialCompleted,
+  settings,
   preferencesReady,
   onPreferencesChange,
 }: {
-  shortcut: string | null;
-  launcherShortcuts: LauncherShortcuts;
-  tutorialCompleted: boolean;
+  settings?: Preferences;
   preferencesReady: boolean;
   onPreferencesChange: (settings: Preferences) => void;
 }) {
+  const launcherShortcuts = settings?.launcher_shortcuts ?? defaultLauncherShortcuts;
   const [preview, setPreview] = useState<SearchItem>();
   const [favorites, setFavorites] = useState<Favorites>();
   const [query, setQuery] = useState("");
@@ -112,7 +108,9 @@ export function App({
   const [pendingOpen] = useState(() => new PendingOpen<Search>());
   const readySignaled = useRef(false);
   const input = useRef<HTMLInputElement>(null);
-  const showTutorial = !tutorialCompleted;
+  const showTutorial = settings?.tutorial_completed === false;
+  // Keep progress when a preview or plugin temporarily replaces search.
+  const [tutorialStep, setTutorialStep] = useState(1);
   const activePlugin = viewStack[viewStack.length - 1];
   const windowLock = useLauncherLock(activePlugin?.pluginId, native, setError);
 
@@ -329,6 +327,7 @@ export function App({
     setQuery(value);
     const trimmed = value.trim();
     if (trimmed === searchTerm) return;
+    if (showTutorial && tutorialStep === 1 && !searchTerm && trimmed) setTutorialStep(2);
     setSelection(null);
     if (!trimmed) setResponse(undefined);
     setActionRowId(null);
@@ -553,7 +552,7 @@ export function App({
 
     if (actionItem || !inSearch) return;
 
-    if (native && (matchesShortcut(event, "Tab") || matchesShortcut(event, askShortcut))) {
+    if (native && ((!showTutorial && matchesShortcut(event, "Tab")) || matchesShortcut(event, askShortcut))) {
       event.preventDefault();
       if (!event.repeat) openQuickAI();
       return;
@@ -648,17 +647,16 @@ export function App({
               <CircleAlert size={16} aria-hidden="true" />
             </span>
           )}
-          {!prompt && <AskAIButton disabled={!native} onClick={openQuickAI} />}
+          {!prompt && <AskAIButton tabShortcut={!showTutorial} disabled={!native} onClick={openQuickAI} />}
         </div>
 
         {showTutorial && (
           <Tutorial
-            shortcut={shortcut}
-            actionsShortcut={launcherShortcuts.actions}
-            hasQuery={hasQuery}
-            actionsOpen={Boolean(actionItem)}
-            onComplete={onPreferencesChange}
-            onError={setError}
+            settings={settings}
+            folderCount={index.roots.length}
+            step={tutorialStep}
+            onStep={setTutorialStep}
+            onChange={onPreferencesChange}
           />
         )}
         {prompt && notice}

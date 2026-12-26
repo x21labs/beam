@@ -89,7 +89,9 @@ Place the two reset choices at the end of General. Describe what each keeps befo
 
 ### Tutorial
 
-Dock the first-run panel below search. Reserve at least 276 px for a 22 px heading, 16 px instructions, keycaps and navigation. Let people practice in the live launcher. Advance on typing or opening Actions. End with tray Settings and Quick AI. Skip or Done finishes. Esc works normally. Resume after hiding and allow replay from General → Help.
+Dock the first-run panel below search. Reserve at least 276 px for a 22 px heading, 16 px instructions, keycaps and navigation. Keep search usable. In **Meet Beam**, show the active launcher and Actions shortcuts. Advance on a new search or Next. **Make it yours** immediately applies language, startup and folder changes. **Extend Beam** opens the plugin registry or Beam AI connection settings on request.
+
+Tab moves between controls during the tour. Keep ⌘J or Ctrl+J available for Quick AI. Esc works normally. Preserve the step when hiding the launcher or opening Settings. Skip and Done save completion. Replay from General → Help.
 
 ## Keyboard and focus
 

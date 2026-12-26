@@ -43,6 +43,8 @@ Press **Option+Space** on macOS or **Alt+Space** on Windows to open Beam. Start 
 | Add a [desktop widget](docs/plugins.md#desktop-widgets) | Use the switch under **Actions → Widgets** or in **Settings → Widgets**. A widget joins a nearby row or stack when there’s room. Click the chain to detach or reconnect. Use **Collapse widget** to keep just the icon, plugin name and widget title in a slim bar. Right-click to resize or hide it. |
 | Keep a command close at hand | Choose **Pin to Favorites** in Actions. Clear the search field to see it. |
 
+The [first-run tour](docs/quickstart.md#take-the-first-run-tour) lets you change language, startup and search folders. During the tour, Tab moves between controls. Open Quick AI with Command+J on Mac or Ctrl+J on Windows.
+
 Local file search works offline and matches names and paths. You choose which folders and file types Beam indexes. See the [file search guide](https://beam.x21labs.com/docs/file-search), [keyboard shortcuts](#usage) and [plugin directory](https://beam.x21labs.com/plugins).
 
 ## Beam AI

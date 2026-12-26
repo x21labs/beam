@@ -12,7 +12,7 @@ Select a file and press **Shift+Space**. Press **Space** or **Esc** to return to
 
 ## Open Quick AI
 
-Press **Tab** in the launcher to turn your search into an editable draft. In a plugin with AI tools, press **Command+J** on Mac or **Ctrl+J** on Windows to open the [Quick AI panel](ai-chat.md#quick-ai-inside-a-plugin). Press **Esc** to collapse the panel.
+Press **Tab** in the launcher to turn your search into an editable draft. During the first-run tour, **Tab** moves between controls. Use **Command+J** on Mac or **Ctrl+J** on Windows to open Quick AI during the tour. In a plugin with AI tools, press **Command+J** on Mac or **Ctrl+J** on Windows to open the [Quick AI panel](ai-chat.md#quick-ai-inside-a-plugin). Press **Esc** to collapse the panel.
 
 ## Pop out a plugin editor
 

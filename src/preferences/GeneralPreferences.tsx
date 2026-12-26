@@ -1,5 +1,6 @@
 import { t } from "../i18n.ts";
 import { useEffect, useRef, useState } from "react";
+import { LanguageSelect } from "./LanguageSelect";
 import { ResetPreferences } from "./ResetPreferences";
 import { RotateCcw } from "lucide-react";
 import { commands, type Preferences, type TerminalOption } from "../bindings";
@@ -89,10 +90,8 @@ export function GeneralPreferences({ settings, matches, shortcuts, busy, error, 
         <div className="preference-card">
           <div className="hotkey-row">
             <span className="hotkey-row-title">{t("Language")}</span>
-            <Select label={t("Language")} disabled={busy || recording} value={settings.language}
-              options={["system", "en", "zh-CN"]}
-              renderOption={value => value === "system" ? t("Follow system") : value === "en" ? "English" : "简体中文"}
-              onChange={value => void run(() => commands.setLanguage(value as Preferences["language"]))} />
+            <LanguageSelect disabled={busy || recording} value={settings.language}
+              onChange={value => void run(() => commands.setLanguage(value))} />
           </div>
         </div>
       )}

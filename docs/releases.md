@@ -47,6 +47,10 @@ To inspect the package locally, run `pnpm --filter @x21labs/beam-plugin-sdk buil
 
 ## Release notes
 
+### Unreleased
+
+- Try search, choose your language, change Open at login and add search folders in the three-step tour. Open plugin or Beam AI settings from the last step. Replay the tour from **Settings → General → Help → Tutorial**.
+
 ### Beam 0.1.29
 
 - Windows finds more apps installed on secondary drives and picks up changes while Beam is running. Use **Search Scope → Add Folder → Add Application Folder** for apps Windows does not register clearly.

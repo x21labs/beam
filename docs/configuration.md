@@ -2,6 +2,8 @@
 
 Type `beam settings` in the launcher or open **Settings** from the menu bar or system tray. Search settings by name, or select a page in the sidebar.
 
+The [first-run tour](quickstart.md#take-the-first-run-tour) also lets you change the language and startup setting and add folders to file search. Its folder count excludes locations used only for applications. Open **Search Scope** for the full list.
+
 ## Interface language
 
 Under **General → Language**, choose **Follow system**, **English** or **简体中文**. Beam follows your system language by default and uses English when the language is unsupported. The setting applies to Beam’s interface. Commands, aliases, plugin names and plugin content stay unchanged. Beam AI decides which language to use for replies.

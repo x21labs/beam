@@ -2,22 +2,17 @@
   display: flex;
   flex-direction: column;
   min-height: 276px;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   padding: 20px 24px 18px;
   border-top: 1px solid var(--divider);
   animation: dialog-in 160ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
-.tutorial-tip-main {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .tutorial-progress {
   display: flex;
+  align-items: center;
   gap: 6px;
+  margin-bottom: 4px;
 }
 
 .tutorial-dot {
@@ -34,12 +29,8 @@
   box-shadow: none;
 }
 
-.tutorial-tip-copy {
-  min-width: 0;
-}
-
 .tutorial-step-label {
-  margin: 0 0 4px;
+  margin-right: 5px;
   color: var(--muted);
   font-size: 13px;
   font-weight: 470;
@@ -52,8 +43,8 @@
   letter-spacing: -.015em;
 }
 
-.tutorial-tip #tutorial-desc {
-  margin: 8px 0 0;
+.tutorial-desc {
+  margin: -8px 0 0;
   color: var(--muted);
   font-size: 16px;
   line-height: 1.5;
@@ -62,9 +53,21 @@
 .tutorial-keys {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
+  padding-block: 6px;
+  row-gap: 10px;
 }
+
+.tutorial-keys > span {
+  display: grid;
+  flex: 1 0 auto;
+  justify-items: center;
+  gap: 7px;
+  padding-inline: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tutorial-keys > span + span { border-left: 1px solid var(--divider); }
 
 .tutorial-keys .kbd {
   min-width: 30px;
@@ -74,7 +77,48 @@
   color: var(--text);
 }
 
+.tutorial-settings > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+
+.tutorial-settings > div + div { border-top: 1px solid var(--divider); }
+.tutorial-settings > div > svg { color: var(--muted); }
+.tutorial-settings > div > span:first-of-type { margin-right: auto; }
+
+.tutorial-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.tutorial-links button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-row);
+  background: var(--raised);
+  color: var(--muted);
+  text-align: left;
+  font-size: 13px;
+}
+
+.tutorial-links button:hover:not(:disabled) { background: var(--selected); }
+.tutorial-links button span { flex: 1; }
+.tutorial-links strong {
+  display: block;
+  color: var(--text);
+  margin-bottom: 3px;
+  font-size: 14px;
+  font-weight: 560;
+}
+
 .tutorial-footer {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;

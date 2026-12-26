@@ -1,135 +1,136 @@
+import { useState } from "react";
+import { ArrowUpRight, FolderPlus, Folders, Languages, Power, Puzzle, Sparkles } from "lucide-react";
+import { commands, type Preferences, type PreferencesSection } from "./bindings";
+import { AI_CHAT_ID } from "./ai/access";
 import { t } from "./i18n.ts";
-import { useEffect, useRef, useState } from "react";
-import { commands, type Preferences } from "./bindings";
-import { errorMessage, formatShortcut, formatShortcutParts, mac } from "./preferences-client";
+import { errorMessage, formatShortcutParts, mac } from "./preferences-client";
+import { LanguageSelect } from "./preferences/LanguageSelect";
 import { ShortcutKeys } from "./ShortcutKeys";
-
-interface TutorialStep {
-  title: string;
-  body: string;
-  keys?: string[][];
-}
-
-const SEARCH_STEP = 1;
-const ACTIONS_STEP = 2;
-
-function stepsFor(shortcut: string | null, actionsShortcut: string): TutorialStep[] {
-  const openKeys = shortcut ? [formatShortcutParts(shortcut)] : undefined;
-  const actionsLabel = formatShortcut(actionsShortcut);
-  return [
-    {
-      title: t("Welcome to Beam"),
-      body: mac
-        ? t("Beam stays in the menu bar. Open it anytime with your shortcut, or choose Open Beam from the menu.")
-        : t("Beam stays in the system tray. Open it anytime with your shortcut, or choose Open Beam from the tray menu."),
-      keys: openKeys,
-    },
-    {
-      title: t("Search and open"),
-      body: t("Try typing an app or file name above. Use the arrow keys to move between results, then press Enter to open."),
-      keys: [["↑", "↓"], ["↵"]],
-    },
-    {
-      title: t("Actions"),
-      body: t("Select a result and press {0} to open Actions for Reveal, Copy Path, and more.", actionsLabel),
-      keys: [formatShortcutParts(actionsShortcut)],
-    },
-    {
-      title: t("Make it yours"),
-      body: t("Press Tab to open your search as a Quick AI draft. Open Settings… from the {0} icon to change your shortcut, theme, and Search Scope.", mac ? t("menu bar") : t("tray")),
-    },
-  ];
-}
+import { Alert, Button, Switch } from "./ui/controls";
 
 interface TutorialProps {
-  shortcut: string | null;
-  actionsShortcut: string;
-  hasQuery: boolean;
-  actionsOpen: boolean;
-  onComplete: (settings: Preferences) => void;
-  onError: (message: string) => void;
+  settings: Preferences;
+  folderCount: number;
+  step: number;
+  onStep: (step: number) => void;
+  onChange: (settings: Preferences) => void;
 }
 
-export function Tutorial({ shortcut, actionsShortcut, hasQuery, actionsOpen, onComplete, onError }: TutorialProps) {
-  const [step, setStep] = useState(0);
+export function Tutorial({ settings, folderCount, step, onStep, onChange }: TutorialProps) {
   const [busy, setBusy] = useState(false);
-  const advancedSearch = useRef(false);
-  const advancedActions = useRef(false);
-  const steps = stepsFor(shortcut, actionsShortcut);
-  const last = step >= steps.length - 1;
-  const current = steps[step];
+  const [error, setError] = useState("");
+  const titles = [t("Meet Beam"), t("Make it yours"), t("Extend Beam")];
+  const last = step === titles.length;
+  const shortcut = settings.active_shortcut;
 
-  useEffect(() => {
-    if (step === SEARCH_STEP && hasQuery && !advancedSearch.current) {
-      advancedSearch.current = true;
-      setStep(SEARCH_STEP + 1);
-    }
-  }, [hasQuery, step]);
-
-  useEffect(() => {
-    if (step === ACTIONS_STEP && actionsOpen && !advancedActions.current) {
-      advancedActions.current = true;
-      setStep(ACTIONS_STEP + 1);
-    }
-  }, [actionsOpen, step]);
-
-  async function finish() {
+  async function run(action: () => Promise<void>) {
     if (busy) return;
     setBusy(true);
+    setError("");
     try {
-      onComplete(await commands.completeTutorial());
-    } catch (reason: unknown) {
+      await action();
+    } catch (reason) {
+      setError(errorMessage(reason));
+    } finally {
       setBusy(false);
-      onError(errorMessage(reason));
     }
   }
 
-  function next() {
-    if (last) void finish();
-    else setStep((value) => value + 1);
+  function finish() {
+    void run(async () => {
+      onChange(await commands.completeTutorial());
+      onStep(1);
+    });
   }
 
-  function back() {
-    setStep((value) => Math.max(0, value - 1));
+  function goTo(next: number) {
+    setError("");
+    onStep(next);
+  }
+
+  function openSettings(section: PreferencesSection) {
+    void run(async () => { await commands.openPreferences(section); });
+  }
+
+  function addFolder() {
+    void run(async () => {
+      const path = await commands.chooseFolder(null);
+      if (path) await commands.saveSearchFolder(null, path);
+    });
   }
 
   return (
-    <aside
-      className="tutorial-tip"
-      aria-label={t("Tutorial")}
-      aria-labelledby="tutorial-title"
-      aria-describedby="tutorial-desc"
-    >
-      <div className="tutorial-tip-main">
-        <div className="tutorial-progress" aria-hidden="true">
-          {steps.map((_, index) => (
-            <span key={index} className={"tutorial-dot" + (index === step ? " is-active" : "")} />
+    <aside className="tutorial-tip" aria-labelledby="tutorial-title">
+      <header aria-live="polite">
+        <div className="tutorial-progress">
+          <span className="tutorial-step-label">{t("Step {0} of {1}", step, titles.length)}</span>
+          {titles.map((title, index) => (
+            <span key={title} aria-hidden="true" className={"tutorial-dot" + (index + 1 === step ? " is-active" : "")} />
           ))}
         </div>
-        <div className="tutorial-tip-copy">
-          <p className="tutorial-step-label">
-            {t("Step {0} of {1}", step + 1, steps.length)}
-          </p>
-          <h2 id="tutorial-title">{current.title}</h2>
-          <p id="tutorial-desc">{current.body}</p>
-          {current.keys && current.keys.length > 0 && (
-            <div className="tutorial-keys" aria-hidden="true">
-              {current.keys.map((keys, index) => (
-                <ShortcutKeys key={index} keys={keys} />
-              ))}
-            </div>
-          )}
+        <h2 id="tutorial-title">{titles[step - 1]}</h2>
+      </header>
+
+      {step === 1 && <>
+        <p className="tutorial-desc">{t("Type an app or file name in the search bar above. Try Calculator.")}</p>
+        <div className="tutorial-keys">
+          {shortcut && <span><ShortcutKeys keys={formatShortcutParts(shortcut)} />{t("Open Beam")}</span>}
+          <span><span className="kbd-group"><kbd className="kbd">↑</kbd><kbd className="kbd">↓</kbd></span>{t("Select a result")}</span>
+          <span><ShortcutKeys keys={["↵"]} />{t("Open")}</span>
+          <span><ShortcutKeys keys={formatShortcutParts(settings.launcher_shortcuts.actions)} />{t("Actions")}</span>
         </div>
-      </div>
+        {!shortcut && <p className="tutorial-desc">{mac
+          ? t("Choose Open Beam from the menu bar to bring Beam back.")
+          : t("Choose Open Beam from the system tray to bring Beam back.")}</p>}
+      </>}
+
+      {step === 2 && <div className="tutorial-settings">
+        <div>
+          <Languages size={16} aria-hidden />
+          <span>{t("Language")}</span>
+          <LanguageSelect disabled={busy} value={settings.language}
+            onChange={value => void run(async () => onChange(await commands.setLanguage(value)))} />
+        </div>
+        <div>
+          <Power size={16} aria-hidden />
+          <span>{t("Open at login")}</span>
+          <Switch aria-label={t("Open at login")} checked={settings.open_at_login}
+            disabled={busy || !settings.can_set_open_at_login}
+            onCheckedChange={enabled => void run(async () => onChange(await commands.setOpenAtLogin(enabled)))} />
+        </div>
+        <div>
+          <Folders size={16} aria-hidden />
+          <span role="status">{t("Search folders")} · {folderCount}</span>
+          <button className="toolbar-button" disabled={busy} onClick={() => openSettings("indexing")}>
+            {t("Search Scope")} <ArrowUpRight size={14} aria-hidden />
+          </button>
+          <Button disabled={busy} onClick={addFolder}><FolderPlus size={14} aria-hidden />{t("Add Folder")}</Button>
+        </div>
+      </div>}
+
+      {step === 3 && <>
+        <p className="tutorial-desc">{t("Both are optional. You can set them up later in Settings.")}</p>
+        <div className="tutorial-links">
+          <button disabled={busy} onClick={() => openSettings("browse_plugins")}>
+            <Puzzle size={18} aria-hidden />
+            <span><strong>{t("Browse plugins")}</strong>{t("Add commands and desktop widgets.")}</span>
+            <ArrowUpRight size={15} aria-hidden />
+          </button>
+          <button disabled={busy} onClick={() => openSettings({ plugin: AI_CHAT_ID })}>
+            <Sparkles size={18} aria-hidden />
+            <span><strong>{t("Set up Beam AI")}</strong>{t("Connect a local or hosted model.")}</span>
+            <ArrowUpRight size={15} aria-hidden />
+          </button>
+        </div>
+      </>}
+
+      {error && <Alert>{error}</Alert>}
       <div className="tutorial-footer">
-        <button type="button" className="text-button" disabled={busy} onClick={() => void finish()}>
-          {t("Skip")} </button>
+        <button className="text-button" disabled={busy} onClick={finish}>{t("Skip")}</button>
         <div className="tutorial-nav">
-          {step > 0 && (
-            <button type="button" className="text-button" disabled={busy} onClick={back}>
-              {t("Back")} </button>
-          )}
-          <button type="button" className="primary-button" disabled={busy} onClick={next}>
+          {step > 1 &&
+            <button className="text-button" disabled={busy} onClick={() => goTo(step - 1)}>{t("Back")}</button>}
+          <button className="primary-button" disabled={busy} onClick={last ? finish : () => goTo(step + 1)}>
             {last ? t("Done") : t("Next")}
           </button>
         </div>

@@ -47,9 +47,7 @@ function Beam() {
   }
   return (
     <App
-      shortcut={settings?.active_shortcut ?? null}
-      launcherShortcuts={settings?.launcher_shortcuts ?? defaultLauncherShortcuts}
-      tutorialCompleted={settings?.tutorial_completed ?? true}
+      settings={settings}
       preferencesReady={settings !== undefined || error !== ""}
       onPreferencesChange={setSettings}
     />
