@@ -10,11 +10,13 @@ Select **Open Beam** under Hotkeys and record the new combination. If your usual
 
 Select a file and press **Shift+Space**. Press **Space** or **Esc** to return to the results. Press **Enter** to open the file in its default app.
 
-## Open Quick AI
+## Open Beam AI
 
-Press **Command+J** on Mac or **Ctrl+J** on Windows to open Quick AI in the launcher or a [supported plugin](ai-chat.md#quick-ai-inside-a-plugin). Press **Esc** to collapse the panel.
+Press **Command+J** on Mac or **Ctrl+J** on Windows to open Beam AI in the launcher or a [supported plugin](ai-chat.md#beam-ai-inside-a-plugin). Press **Esc** to collapse the panel.
 
 In the launcher, **Tab** also opens your search as an editable draft. During the [first-run tour](quickstart.md#take-the-first-run-tour), **Tab** moves between controls.
+
+To continue an inline chat in a separate window, click **↗** in the top right or press **Command+Shift+Enter** on Mac or **Ctrl+Shift+Enter** on Windows. Finish or stop any active reply first.
 
 ## Pop out a plugin editor
 

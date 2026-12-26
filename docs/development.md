@@ -47,6 +47,12 @@ node --test tests/*.test.mjs
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
 
+To check optional date-time fields on macOS, run `pnpm dev` and open the [date-time regression check](http://127.0.0.1:2326/tests/fixtures/dateTimeInput.html) in Safari. It should show **Passed** after activating and clearing the picker twice. This checks native form validation in WebKit.
+
+On macOS, run `cargo run --locked --manifest-path src-tauri/Cargo.toml --example chat_panel_close` to exercise the native close button with a blank WebView. The check cancels the first close, then closes, reopens and closes again. It runs separately because AppKit needs the process main thread.
+
+To check macOS Spaces, close the separate Beam AI window, put another app such as Alacritty in full screen and summon Beam with **Option+Space**. Open Beam AI inline, type a draft without sending it and choose **↗ Open in Separate Window**. After the launcher closes, check that the original full-screen app stays behind the chat and that typing continues in the unsent draft. Clear the test draft, click the red close button, then use **Option+Space** to confirm Beam is still running and expand again. Repeat on a regular desktop and with an existing chat window on another Space. The chat should be visible without manually switching Spaces.
+
 For SDK work, build and test the package.
 
 ```sh

@@ -565,6 +565,11 @@ test("launcher shortcuts and Actions use the same result and respect pending sea
   assert.deepEqual(launcherActions({ ...context, item: undefined }).map(a => a.id), ["search-web"]);
   const app = launcherActions({ ...context, item: { ...item, category: "app" } });
   assert.ok(!app.some(a => a.id === "preview" || a.id === "open-in-terminal"));
+  const video = launcherActions({ ...context, item: { name: "Demo.mp4", path: "/Demo.mp4", category: "video" } });
+  assert.ok(video.some(a => a.id === "open"));
+  assert.ok(!video.some(a => a.id === "preview"));
+  const gif = launcherActions({ ...context, item: { name: "Demo.gif", path: "/Demo.gif", category: "image" } });
+  assert.ok(gif.some(a => a.id === "preview"));
   const command = { kind: "command", plugin: "fixture", id: "beam.fixture/widget/test/pin", actions: [{ id: "run", label: "Toggle" }] };
   const menu = launcherActions({ ...context, item: command, widgets: [{ id: command.id, label: "Pin", run: assert.fail }],
     run: (row, action) => calls.push([row.id, action]) });

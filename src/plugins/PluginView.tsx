@@ -428,7 +428,7 @@ function PluginContent({ onSideChat, guardHandoff, tab, active = true, target, r
     });
     entries.push(...widgetActions);
     if (canAsk) entries.push({
-      id: "__beam_ask_ai", label: sideOpen ? t("Collapse Quick AI") : "Quick AI",
+      id: "__beam_ask_ai", label: sideOpen ? t("Collapse Beam AI") : "Beam AI",
       group: 98, icon: MessageSquareText, keybinding: askShortcut,
       run: () => { setActionMenu(null); toggleSide(); },
     });
@@ -642,6 +642,7 @@ function PluginContent({ onSideChat, guardHandoff, tab, active = true, target, r
           <ExternalLink size={16} />{panel && popOutLabel}
         </button>}
         {beamChat && <BeamChatButtons sessions={chatSessions} drafts={drafts} inline={inlineChat} dispatch={dispatch}
+          detach={detachable && !moving ? () => void detach(false) : undefined}
           menu={actionMenu} setMenu={setActionMenu} />}
         {chat && !setupRequired && actionsTrigger}
         {!beamChat && chatSessions && <History sessions={chatSessions} dispatch={dispatch} anchor={actionsTriggerRef}

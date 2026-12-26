@@ -1,4 +1,5 @@
 import { t, locale } from "../../i18n.ts";
+import { formatShortcut } from "../../shortcuts";
 import { Popover } from "@base-ui/react/popover";
 import type { ActionPanelEntry } from "../../ActionPanel";
 import type { Drafts } from "../../ai/chatDraft";
@@ -14,9 +15,9 @@ const date = () => new Intl.DateTimeFormat(locale, { month: "short", day: "numer
 
 export type ChatMenu = "actions" | "history" | null;
 
-export function BeamChatButtons({ sessions, drafts, inline, dispatch, menu, setMenu }: {
+export function BeamChatButtons({ sessions, drafts, inline, detach, dispatch, menu, setMenu }: {
   sessions?: ChatSessions; drafts: Drafts; dispatch: Dispatch; setMenu: (menu: ChatMenu) => void;
-  inline: boolean; menu: ChatMenu;
+  inline: boolean; detach?: () => void; menu: ChatMenu;
 }) {
   const historyTrigger = useRef<HTMLButtonElement>(null);
   function newChat() {
@@ -37,6 +38,13 @@ export function BeamChatButtons({ sessions, drafts, inline, dispatch, menu, setM
     {sessions && <History sessions={sessions} dispatch={dispatch} inlineDrafts={inline ? drafts : undefined}
       aiDrafts={drafts} anchor={historyTrigger} open={menu === "history"} onOpen={openHistory}
       onClose={() => setMenu(null)} />}
+    {inline && <button type="button" className="icon-button" aria-label={t("Open in Separate Window")}
+      title={detach ? t("Open in Separate Window") + " · " + formatShortcut("mod+shift+Enter")
+        : t("Finish or stop the reply to continue in a separate window")}
+      disabled={!detach} onMouseDown={event => event.preventDefault()}
+      onClick={() => { setMenu(null); detach?.(); }}>
+      <ExternalLink size={16} aria-hidden/>
+    </button>}
   </>;
 }
 

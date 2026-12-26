@@ -86,7 +86,7 @@ export function ShortcutsSection({ locale = "en", compact = false }: LanguagePro
       win: ["Tab"],
     },
     {
-      action: t("Open Quick AI"),
+      action: t("Open Beam AI"),
       detail: t("Use it in the launcher, during the tour or in a supported plugin"),
       mac: ["⌘", "J"],
       win: ["Ctrl", "J"],

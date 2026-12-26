@@ -14,7 +14,7 @@ export interface ActivePluginTarget {
   title: string;
   icon: string;
   argument: LaunchArgument;
-  /** Editable launcher text. Unlike a Quick AI argument, this is never sent on mount. */
+  /** Editable launcher text. Unlike a Beam AI command argument, this is never sent on mount. */
   initialPrompt?: string;
   sideContext?: (chatId: string) => SideContext;
 }

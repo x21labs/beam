@@ -198,7 +198,7 @@ export function App({
         clearSearch();
         // A cancelled draft handoff keeps the reminder available.
         if (payload.reminderId) void commands.reminderAction(payload.reminderId, "ack").catch(reportError);
-        // Back must not remount Quick AI with a submitted question.
+        // Back must not remount Beam AI with a submitted question.
         setViewStack(stack => [...stack.filter(target => target.pluginId !== AI_CHAT_ID), payload]);
       };
       if (guardHandoff.current) guardHandoff.current(open);
@@ -349,7 +349,7 @@ export function App({
     input.current?.focus();
   }
 
-  function openQuickAI() {
+  function openBeamAI() {
     if (!native || prompt || actionPending.current) return;
     clearSearch();
     setViewStack([{
@@ -406,7 +406,7 @@ export function App({
         if (outcome.value.hide) await commands.hideWindow();
         else showToast(t("Copied"));
       } else if (outcome.kind === "open_view") {
-        const quickAI = outcome.value.plugin_id === AI_CHAT_ID;
+        const beamAI = outcome.value.plugin_id === AI_CHAT_ID;
         clearSearch();
         setViewStack((stack) => [
           ...stack,
@@ -415,7 +415,7 @@ export function App({
             commandId: outcome.value.command_id,
             title: outcome.value.title,
             icon: outcome.value.icon,
-            argument: quickAI ? oneShotArgument(outcome.value.argument) : outcome.value.argument,
+            argument: beamAI ? oneShotArgument(outcome.value.argument) : outcome.value.argument,
           },
         ]);
       } else if (outcome.kind === "done") {
@@ -537,6 +537,12 @@ export function App({
     }
 
     if (!actionItem && (inSearch || !matchesShortcut(event, previewShortcut)) && runBoundAction(event, allActions)) return;
+    if (!actionItem && inSearch && !awaitingResults && selected && "path" in selected &&
+        selected.category === "video" && matchesShortcut(event, previewShortcut)) {
+      event.preventDefault();
+      if (!event.repeat) showToast(t("Press Enter to open this video in your default player."));
+      return;
+    }
 
     if (event.key === "Escape") {
       event.preventDefault();
@@ -554,7 +560,7 @@ export function App({
 
     if (native && ((!showTutorial && matchesShortcut(event, "Tab")) || matchesShortcut(event, askShortcut))) {
       event.preventDefault();
-      if (!event.repeat) openQuickAI();
+      if (!event.repeat) openBeamAI();
       return;
     }
 
@@ -647,7 +653,7 @@ export function App({
               <CircleAlert size={16} aria-hidden="true" />
             </span>
           )}
-          {!prompt && <AskAIButton tabShortcut={!showTutorial} disabled={!native} onClick={openQuickAI} />}
+          {!prompt && <AskAIButton tabShortcut={!showTutorial} disabled={!native} onClick={openBeamAI} />}
         </div>
 
         {showTutorial && (

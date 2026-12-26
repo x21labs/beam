@@ -499,7 +499,7 @@ A form can include `{ kind: "color", id: "accent", label: "Accent", value: "#336
 
 ## Declaring agent tools
 
-Beam adds **Quick AI** and **⌘J / Ctrl+J** to plugin views that declare tools, including detached editors. The host owns the side chat, model connection, approvals and history. Picker views are excluded. No extra command or keyboard handler is needed.
+Beam adds **Beam AI** and **⌘J / Ctrl+J** to plugin views that declare tools, including detached editors. The host owns the side chat, model connection, approvals and history. Picker views are excluded. No extra command or keyboard handler is needed.
 
 The chat composer discovers plugins and actions through `tools/list`. Give each tool an optional `title` for the inline mention and `aliases` for additional search terms. The SDK emits the title and `_meta["beam.x21labs.com/aliases"]`. Beam falls back to the tool name and keeps the original MCP identifier for execution. Tool discovery does not execute actions.
 

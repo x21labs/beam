@@ -14,7 +14,7 @@ Search matches file names and paths. To search a particular folder or extension,
 
 ## Keep a plugin open
 
-By default, switching apps hides Beam and clears ordinary search immediately. Reopen Beam within 10 seconds to return to a plugin or Quick AI.
+By default, switching apps hides Beam and clears ordinary search immediately. Reopen Beam within 10 seconds to return to a plugin or Beam AI.
 
 After **10 seconds hidden**, Beam returns to main search without asking. This discards unsaved input and stops inline replies. Saved data, chat history and recovery copies remain available. Separate windows stay open.
 

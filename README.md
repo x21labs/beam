@@ -60,11 +60,11 @@ Ask Beam AI to turn a webpage checklist into tomorrow’s tasks. In this [18-sec
   </a>
 </p>
 
-Connect an OpenAI-compatible model in **Settings → Beam AI**. Use [Test Connection](docs/ai-chat.md#test-a-connection) to send a short prompt and verify that the model replies. Your provider may charge for the test. Type a question in the launcher and press **Tab** to review it before sending. You can attach text files. Their contents stay in the conversation and go to your provider again on follow-ups.
+Connect an OpenAI-compatible model in **Settings → Beam AI**. Use [Test Connection](docs/ai-chat.md#test-a-connection) to send a short prompt and verify that the model replies. Your provider may charge for the test. Type `ai` followed by a question and press **Enter** to send it. To review first, type the question alone and press **Tab**. Choose **↗** to continue the chat in a separate window. You can attach text files. Their contents stay in the conversation and go to your provider again on follow-ups.
 
 Paste a public HTTPS link into a message to read the page and save its text with the chat. Ask Beam to follow a link by name or expand the source’s links and choose **Read in chat**. Beam asks before opening the linked page.
 
-Installing a plugin tagged **Beam AI** enables tool calls unless you turned them off. Manage access in **Settings → Beam AI → Tools**. Type `@` to mention an action or search saved items in a supported plugin’s Quick AI panel. See [Beam AI setup and review](docs/ai-chat.md) and [what your provider receives](docs/ai-chat.md#what-your-provider-receives).
+Installing a plugin tagged **Beam AI** enables tool calls unless you turned them off. Manage access in **Settings → Beam AI → Tools**. Type `@` to mention an action or search saved items in a supported plugin’s Beam AI panel. See [Beam AI setup and review](docs/ai-chat.md) and [what your provider receives](docs/ai-chat.md#what-your-provider-receives).
 
 ## Download
 
@@ -93,8 +93,9 @@ Clicking away hides Beam. Reopen it within 10 seconds to return to a plugin. Aft
 | Action | macOS | Windows |
 | --- | --- | --- |
 | Show or hide Beam | Option+Space | Alt+Space |
-| Open Quick AI with your search as a draft | Command+J or Tab after the tour | Ctrl+J or Tab after the tour |
-| Open Quick AI inside a supported plugin | Command+J | Ctrl+J |
+| Open Beam AI with your search as a draft | Command+J or Tab after the tour | Ctrl+J or Tab after the tour |
+| Open Beam AI inside a supported plugin | Command+J | Ctrl+J |
+| Move an inline chat to a separate window | Command+Shift+Enter | Ctrl+Shift+Enter |
 | Move between results | ↑ / ↓ | ↑ / ↓ |
 | Open the selected result | Enter | Enter |
 | Preview the selected file | Shift+Space | Shift+Space |

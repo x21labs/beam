@@ -9,7 +9,7 @@ export function rowId(item: LauncherItem) {
 }
 
 export function canPreview(item?: LauncherItem): item is SearchItem {
-  return !!item && "path" in item && item.category !== "app" && item.category !== "folder";
+  return !!item && "path" in item && item.category !== "app" && item.category !== "folder" && item.category !== "video";
 }
 
 interface Context {

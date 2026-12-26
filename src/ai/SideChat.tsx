@@ -49,7 +49,7 @@ function WidthHandle({ panel }: Pick<Props, "panel">) {
     panel.current?.style.setProperty("--ask-width", width + "px");
   }, [panel, width]);
   return <div className="ext-side-grip" role="separator" aria-orientation="vertical"
-    aria-label={t("Quick AI width")} aria-valuemin={300} aria-valuemax={520} aria-valuenow={width}
+    aria-label={t("Beam AI width")} aria-valuemin={300} aria-valuemax={520} aria-valuenow={width}
     tabIndex={0} title={t("Drag or use arrow keys to resize · Double-click to reset")}
     onDoubleClick={() => setSideWidth(360)}
     onPointerDown={e => {
@@ -126,7 +126,7 @@ export function SideChat({ panel, actionsShortcut, tab, onTransferred, pluginId,
   const openSettings = () => void commands.openPreferences({ plugin: AI_CHAT_ID })
     .catch(reason => setError(errorMessage(reason)));
   const openWindow = busy || moving ? undefined : () => void detach(false);
-  return <aside ref={panel} aria-label="Quick AI" className="ext-side-chat" tabIndex={-1}
+  return <aside ref={panel} aria-label="Beam AI" className="ext-side-chat" tabIndex={-1}
     data-open={visible || undefined} inert={!visible || moving} aria-busy={moving} onKeyDown={event => {
       if (ignoreKey(event) || (event.target as Element).closest(".ui-dialog, .ext-chat-popover, .ext-tools-trigger[aria-expanded=true]")) return;
       if (ready && (matchesShortcut(event, actionsShortcut) || (openWindow && matchesShortcut(event, "mod+shift+Enter")))) {
@@ -161,14 +161,14 @@ export function SideChat({ panel, actionsShortcut, tab, onTransferred, pluginId,
           if (!enabled) sessionRef.current?.discardUndo(id);
           setFilters(new Map(filters).set(id, next));
         } }} />
-        <BeamChatButtons sessions={sessions} drafts={drafts} inline dispatch={dispatch} menu={menu} setMenu={setMenu} />
+        <BeamChatButtons sessions={sessions} drafts={drafts} inline detach={openWindow} dispatch={dispatch} menu={menu} setMenu={setMenu} />
         <button type="button" className="icon-button actions-trigger" ref={actionsTrigger} aria-label={t("Chat actions")}
           aria-expanded={menu === "actions"} aria-haspopup="menu" title={t("Chat actions · ") + formatShortcut(actionsShortcut)}
           onClick={() => setMenu(menu === "actions" ? null : "actions")}>
           <Ellipsis size={18} aria-hidden="true" />
         </button>
       </>}
-      <button className="icon-button" title={t("Collapse Quick AI (Esc)")} aria-label={t("Collapse Quick AI")}
+      <button className="icon-button" title={t("Collapse Beam AI (Esc)")} aria-label={t("Collapse Beam AI")}
         onClick={toggle}><X size={15} /></button>
     </div>
     {visible && ready && menu === "actions" && <ActionPanel compact title={t("Chat actions")} actionsShortcut={actionsShortcut}
@@ -186,6 +186,6 @@ export function SideChat({ panel, actionsShortcut, tab, onTransferred, pluginId,
                 .catch(reason => setError(errorMessage(reason)));
             } else sessionRef.current?.dispatch({ type: "action", actionId: action.id, itemId });
           }} />
-      </Suspense> : <Status status={{ kind: "loading", message: t("Opening Quick AI…") }} />}
+      </Suspense> : <Status status={{ kind: "loading", message: t("Opening Beam AI…") }} />}
   </aside>;
 }

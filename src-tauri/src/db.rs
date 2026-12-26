@@ -158,6 +158,11 @@ impl Database {
                 "ALTER TABLE preferences ADD COLUMN language TEXT NOT NULL DEFAULT 'system'",
             )?;
         }
+        // The former window command and inline chat now share one Favorite.
+        connection.execute_batch(
+            "UPDATE OR IGNORE favorites SET id='beam.ai-chat/chat' WHERE id='beam.ai-chat/panel';
+             DELETE FROM favorites WHERE id='beam.ai-chat/panel';",
+        )?;
         ranking::initialize(&connection)?;
         Ok(Self(connection))
     }
@@ -499,6 +504,20 @@ mod tests {
     use tempfile::tempdir;
 
     use super::*;
+
+    #[test]
+    fn beam_ai_window_favorite_moves_to_chat_without_duplicates() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("beam.sqlite");
+        for _ in 0..2 {
+            let db = Database::open(&path).unwrap();
+            db.0.execute("INSERT INTO favorites VALUES ('beam.ai-chat/panel')", [])
+                .unwrap();
+            drop(db);
+            let db = Database::open(&path).unwrap();
+            assert_eq!(db.favorite_items().unwrap().0, ["beam.ai-chat/chat"]);
+        }
+    }
 
     #[test]
     fn favorites_preserve_order_and_join_only_current_index_records() {

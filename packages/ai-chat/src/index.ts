@@ -175,4 +175,4 @@ const chat = defineCommand<Awaited<ReturnType<typeof newChat>>>({
   },
 });
 
-definePlugin({ commands: { chat, panel: chat } });
+definePlugin({ commands: { chat } });

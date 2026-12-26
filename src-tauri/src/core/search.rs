@@ -286,6 +286,36 @@ impl<'a> SearchToken<'a> {
     }
 }
 
+// Check each query word independently so folder and filename terms can be far
+// apart. Like title abbreviations, allow two skipped characters per letter.
+// Longer jumps must land at a boundary, e.g. "wr" in "WeatherReport".
+fn file_score(
+    pattern: &Pattern,
+    text: Utf32Str<'_>,
+    matcher: &mut Matcher,
+    indices: &mut Vec<u32>,
+) -> Option<u32> {
+    let mut score = 0;
+    for atom in &pattern.atoms {
+        indices.clear();
+        score += u32::from(atom.indices(text, matcher, indices)?);
+        for pair in indices.windows(2) {
+            if pair[1] - pair[0] <= 3 {
+                continue;
+            }
+            let before = text.get(pair[1] - 1);
+            let current = text.get(pair[1]);
+            if before.is_alphanumeric()
+                && current.is_alphanumeric()
+                && !(before.is_lowercase() && current.is_uppercase())
+            {
+                return None;
+            }
+        }
+    }
+    Some(score)
+}
+
 pub fn search<'a>(
     entries: &[Arc<IndexedItem>],
     roots: &[String],
@@ -327,8 +357,15 @@ pub fn search<'a>(
         .par_chunks(chunk_size)
         .enumerate()
         .map_init(
-            || (Matcher::new(Config::DEFAULT), Vec::new(), String::new()),
-            |(matcher, buf, parent), (chunk_index, chunk)| {
+            || {
+                (
+                    Matcher::new(Config::DEFAULT),
+                    Vec::new(),
+                    String::new(),
+                    Vec::new(),
+                )
+            },
+            |(matcher, buf, parent, indices), (chunk_index, chunk)| {
                 let mut top = Top::default();
                 for (offset, item) in chunk.iter().enumerate() {
                     if token.cancelled() {
@@ -382,8 +419,16 @@ pub fn search<'a>(
                         } else {
                             None
                         };
+                        let mut score_text = |value: &str| {
+                            let text = Utf32Str::new(value, buf);
+                            if app || path_query.is_some() {
+                                pattern.score(text, matcher)
+                            } else {
+                                file_score(&pattern, text, matcher, indices)
+                            }
+                        };
                         let score = if item.name_letters & mask == mask {
-                            pattern.score(Utf32Str::new(&item.record.name, buf), matcher)
+                            score_text(&item.record.name)
                         } else {
                             None
                         };
@@ -399,9 +444,7 @@ pub fn search<'a>(
                                 0,
                                 score,
                             )
-                        } else if let Some(score) =
-                            pattern.score(Utf32Str::new(&item.record.path, buf), matcher)
-                        {
+                        } else if let Some(score) = score_text(&item.record.path) {
                             (MatchTier::Path, 0, score)
                         } else {
                             continue;
@@ -468,6 +511,67 @@ pub fn search<'a>(
 mod tests {
     use super::*;
     use crate::core::title::one_edit_apart;
+
+    #[test]
+    fn file_search_rejects_scattered_letters_but_keeps_meaningful_abbreviations() {
+        let entries = prepare(
+            [
+                ("one/agent-web-attachment-composer", ItemKind::Folder),
+                ("two/agent-web-attachment-composer", ItemKind::Folder),
+                (
+                    "two/agent-web-attachment-composer/readme.md",
+                    ItemKind::File,
+                ),
+                ("two/agent-web-attachment-composer.txt", ItemKind::File),
+                ("weaver/archive/other.md", ItemKind::File),
+                ("local-weather", ItemKind::Folder),
+                ("WeatherReport.md", ItemKind::File),
+                ("Weather Station/observations.csv", ItemKind::File),
+                ("Café Menu.pdf", ItemKind::File),
+            ]
+            .into_iter()
+            .map(|(path, kind)| ItemRecord {
+                name: path.rsplit('/').next().unwrap().into(),
+                path: format!("/Projects/{path}"),
+                kind,
+            })
+            .collect(),
+        );
+        let results = |query: &str, scope| {
+            search(
+                &entries,
+                &["/Projects".into()],
+                &Ranking::default(),
+                &SearchFilters::default(),
+                query,
+                scope,
+                SearchToken::new(1, &AtomicU32::new(1)),
+            )
+            .items
+            .into_iter()
+            .map(|item| item.name)
+            .collect::<Vec<_>>()
+        };
+        for scope in [SearchScope::All, SearchScope::Files] {
+            assert_eq!(
+                results("weather", scope),
+                ["WeatherReport.md", "local-weather", "observations.csv"]
+            );
+            for (query, name) in [
+                ("wthr", "local-weather"),
+                ("wr", "WeatherReport.md"),
+                ("awac", "agent-web-attachment-composer"),
+                ("webcomp", "agent-web-attachment-composer.txt"),
+                ("wthr obs", "observations.csv"),
+                ("cafe", "Café Menu.pdf"),
+            ] {
+                assert!(
+                    results(query, scope).iter().any(|hit| hit == name),
+                    "{query}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn app_name_matches_include_single_edits_for_longer_queries() {

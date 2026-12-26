@@ -132,6 +132,6 @@ With the same Beam AI profile selected, open **Chat History → Archived** from 
 
 Your provider receives conversation text and attached filenames and contents, including on follow-ups. Installing a plugin tagged **Beam AI** enables tool calls for all selected integrations unless you turned them off. Enabled tools also share definitions, command names and potentially private results without another prompt. Edits still require review. [Check what your provider receives](ai-chat.md#what-your-provider-receives) before sharing sensitive data.
 
-**Tools** in the launcher or Beam AI window applies across chats and profiles. The [plugin side panel](ai-chat.md#quick-ai-inside-a-plugin) can narrow access per chat. Type `@` in the panel to search saved items in supported plugins. Selecting an item shares its title and a temporary reference when you send. Unsaved edits stay in the editor.
+**Tools** in the launcher or Beam AI window applies across chats and profiles. The [plugin side panel](ai-chat.md#beam-ai-inside-a-plugin) can narrow access per chat. Type `@` in the panel to search saved items in supported plugins. Selecting an item shares its title and a temporary reference when you send. Unsaved edits stay in the editor.
 
 [Deleting chats from local history](ai-chat.md#organize-chat-history) keeps your connections. Your provider may retain copies.

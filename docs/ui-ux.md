@@ -45,7 +45,7 @@ Use self-hosted Geist Sans (`geist`) with light weights and Lucide icons. Round 
 | Summon | Show on launch unless started with `--background` or `--hidden`. Center on the focused window’s display, including full-screen apps. On the Windows desktop, follow the pointer. |
 | Empty | Show a translucent bar with the mark and “Search Beam…” on the left. Show [Favorites](#favorites-and-file-previews) when available. |
 | Typing | Expand `launcher-shell` downward with a composited transition. Keep the last results visible until replacements arrive. Offer All, Apps and Files. Keep Search Scope in Settings and Actions. |
-| Quick AI | **Quick AI**, ⌘J or Ctrl+J turns the query into an unsent draft. Tab also works outside the first-run tour. |
+| Beam AI | The **Beam AI** button, ⌘J or Ctrl+J turns the query into an unsent draft. Tab also works outside the first-run tour. |
 | Blur | Clear ordinary search, selection, prompts and scope. [Plugin sessions](#plugins) have separate retention rules. |
 | Feedback | Distinguish indexing, searching, no matches and errors. Place alerts above the footer or inside the collapsed bar. Differentiate disabled controls. Respect reduced motion. |
 
@@ -91,7 +91,7 @@ Place the two reset choices at the end of General. Describe what each keeps befo
 
 Dock the first-run panel below search. Reserve at least 276 px for a 22 px heading, 16 px instructions, keycaps and navigation. Keep search usable. In **Meet Beam**, show the active launcher and Actions shortcuts. Advance on a new search or Next. **Make it yours** immediately applies language, startup and folder changes. **Extend Beam** uses the Beam AI logo and opens the plugin registry or Beam AI connection settings on request.
 
-Tab moves between controls during the tour. Keep ⌘J or Ctrl+J available for Quick AI. Esc works normally. Preserve the step when hiding the launcher or opening Settings. Skip and Done save completion. Replay from General → Help.
+Tab moves between controls during the tour. Keep ⌘J or Ctrl+J available for Beam AI. Esc works normally. Preserve the step when hiding the launcher or opening Settings. Skip and Done save completion. Replay from General → Help.
 
 ## Keyboard and focus
 
@@ -117,7 +117,7 @@ Use [platform shortcuts](plugin-developer-guide.md#platform-shortcuts) for plugi
 
 Launcher rows emphasize matching title characters while preserving the original ranking. Only the selected row displays shortcut hints. Updated items in plugin lists receive a brief highlight while the list keeps its scroll position.
 
-The search input exposes its expansion state, listbox, and active option to assistive technology. Keep the keyboard focus treatment distinct from a selected row. Selecting a result returns keyboard focus to the search field. Closing Actions, a filter, a prompt or a preview restores focus to the underlying view. Opening a plugin clears the launcher query. Back or Esc from the last plugin screen returns to empty search. Restarting Quick AI never resends the initial question. Keep index status and errors available to assistive technology.
+The search input exposes its expansion state, listbox, and active option to assistive technology. Keep the keyboard focus treatment distinct from a selected row. Selecting a result returns keyboard focus to the search field. Closing Actions, a filter, a prompt or a preview restores focus to the underlying view. Opening a plugin clears the launcher query. Back or Esc from the last plugin screen returns to empty search. Restarting Beam AI never resends the initial question. Keep index status and errors available to assistive technology.
 
 If Enter arrives before search results, Beam waits for the current response and runs the highlighted result once. An explicit choice must still match the same item. Changing the query, scope, selection or view, hiding Beam, or receiving no match cancels the pending action. Plugin lists that acknowledge search events also wait for their updated rows.
 
@@ -137,7 +137,7 @@ Escape and Back dismiss one layer per press. Close overlays, clear a multi-selec
 
 | Event | What happens |
 | --- | --- |
-| Blur or open a link, file or Settings | Hide unless **Keep on screen** is locked. Reopening before 10 seconds restores an ordinary plugin or Quick AI. |
+| Blur or open a link, file or Settings | Hide unless **Keep on screen** is locked. Reopening before 10 seconds restores an ordinary plugin or Beam AI. |
 | Hidden for 10 seconds | Close the entire launcher session, discard unsaved input and stop inline replies without prompting. Return to focused, empty search with Favorites. Leave separate windows alone. |
 | Summon a pinned view | Refocus if inactive, hide if focused. On macOS keep it in its Space until explicitly summoned elsewhere, including over full-screen apps. |
 | Hide a private command or idle five minutes | Discard inputs immediately. Reopening within 10 seconds of hiding restarts the command without arguments. Pinning allows app switching without extending the idle deadline. |
@@ -183,7 +183,7 @@ Small cards measure 266 × 178 logical pixels and show about three rows at once.
 
 Stack up to three 340 px alerts at top right in the work area. Windows uses the foreground app’s monitor at arrival. The footer’s **Dismiss** button and the header’s **×** both clear only that alert. Give footer buttons a visible outline and all controls distinct hover and pressed states. Preserve keyboard focus through display, updates, snooze and dismissal. Only **Open task** brings Beam forward.
 
-Keep the native picker visible. Clicking or editing an empty reminder starts one hour ahead in local time. Tabbing through leaves it empty. In forms, order tags under the title, compact options, counted inline checklist and notes. Enter adds a step, Backspace removes an empty one and Alt+↑/↓ reorders.
+Keep the native picker visible. Clicking or editing an empty reminder starts one hour ahead in local time. Tabbing through leaves it empty. Clearing the picker unsets the value and allows saving by button or keyboard. In forms, order tags under the title, compact options, counted inline checklist and notes. Enter adds a step, Backspace removes an empty one and Alt+↑/↓ reorders.
 
 ### Chat
 
@@ -239,11 +239,11 @@ Use ⌘ on macOS and Ctrl on Windows with Shift+Enter to detach, T or N to creat
 
 The empty launcher shows Favorites when pins are available. Pin or unpin from Actions. Active searches keep their regular ranking and show a pin beside saved items. Filters such as `ext:pdf`, `in:downloads`, `type:folder` and `modified:today` work alongside search words.
 
-Shift+Space previews the highlighted file. After keyboard selection, Space also previews it. While typing normally, Space separates words. Space or Esc closes the preview without resetting the query. PDFs have previous and next page controls.
+Shift+Space previews a supported file. After keyboard selection, Space also previews it. For video results, omit the preview action and shortcut hints. Shift+Space explains how to open the video in the default player. While typing normally, Space separates words. Space or Esc closes the preview without resetting the query. PDFs have previous and next page controls.
 
 ## Beam AI
 
-Use **Beam AI** for the chat title and settings. **Quick AI** is the shortcut for inline access from the launcher and plugins. All three views share the same chat controls. The five strands on the graphite tile adapt the [x21labs](https://www.x21labs.com/) Convergence artwork for small sizes. Edit the [SVG master](../packages/ai-chat/icon.svg) and export a 128×128 lossless WebP beside it. The website and desktop share this file.
+Show one **Beam AI** launcher command with the default alias `ai`. Keep “Quick AI” as a search term. The launcher and supported plugins open chat inline. All three views share the same chat controls. The five strands on the graphite tile adapt the [x21labs](https://www.x21labs.com/) Convergence artwork for small sizes. Edit the [SVG master](../packages/ai-chat/icon.svg) and export a 128×128 lossless WebP beside it. The website and desktop share this file.
 
 ### Composer and history
 
@@ -251,11 +251,11 @@ Use **Beam AI** for the chat title and settings. **Quick AI** is the shortcut fo
 - Paperclip and drop create removable preview chips. Preserve text, mentions and attachments when switching chats or transferring a draft.
 - List pins first. Select reveals checkboxes and a count. Select All skips pins, drafts and running replies. Esc exits selection. Switching Recent and Archived clears it. Confirm deletion once and warn for selected pins.
 
-### Quick AI and access
+### Side panel and access
 
 Open with ⌘J / Ctrl+J in tool-enabled views, including detached editors. Make space on the right and grow to at least 700 px tall where possible. Overlay on narrow screens and respect reduced motion. Remember divider width (300–520 px, default 360 px). Support drag and arrows. Preserve original plugin height. Esc restores focus while requests continue.
 
-Place **New Chat** and **Chat History** in the top bar. Anchor the history popover to its own button. Keep **Open in Separate Window** (when available) and **Beam AI Settings** under **…**. [Beam AI](ai-chat.md) defaults on. Installing a plugin with tools enables tool calls unless the user turned them off. Settings manages global access and open-only shortcuts. Enabling restores previous plugin selections. Count selected integrations only.
+Place **New Chat** and **Chat History** in the top bar. In inline chats, show **↗ Open in Separate Window** before **…**. Disable it while a reply is running. Anchor the history popover to its own button. Keep **Open in Separate Window** (when available) and **Beam AI Settings** under **…**. [Beam AI](ai-chat.md) defaults on. Installing a plugin with tools enables tool calls unless the user turned them off. Settings manages global access and open-only shortcuts. Enabling restores previous plugin selections. Count selected integrations only.
 
 Launcher and full-window switches apply across profiles. Disabling cancels that plugin’s pending edits. The side panel can narrow access per conversation. [Enabled tools may share private results](ai-chat.md#what-your-provider-receives) without another prompt.
 
@@ -267,4 +267,4 @@ Launcher and full-window switches apply across profiles. Disabling cancels that 
 | Review | Pause elapsed time and replace animation with **Waiting for your approval**. Expand a single edit. Collapse batch details with separate checkboxes and disclosure buttons. Keep provider, action, title, summary and warnings visible. |
 | Choose | For short fields, show the saved value, an arrow and the proposed value. Label cleared fields **Removed**. For longer text, use red − and green + in the margin, highlight changed words and offer the full text. Update the selected count and keep buttons visible while scrolling. Recheck dependencies after skips. Confirm related single-item deletions from one tool in a separate checklist. Review other destructive operations individually. |
 | Finish | Stream the answer below Activity, collapse on completion and place Copy Response at bottom left. Answer lookups directly. Group successful edits’ Open cards by destination. |
-| Hand off | Open requires a click for manual steps. Confirm before replacing an edited form, draft or active Quick AI reply. Cancel preserves the current view and contents. |
+| Hand off | Open requires a click for manual steps. Confirm before replacing an edited form, draft or active Beam AI reply. Cancel preserves the current view and contents. |

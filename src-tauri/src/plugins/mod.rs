@@ -194,13 +194,29 @@ fn matches_terms(query: &str, terms: &str) -> bool {
 
 fn matches_lowercase_terms(query: &str, terms: &str, fuzzy: bool) -> bool {
     query.split_whitespace().all(|word| {
-        let mut chars = terms.chars();
         terms.contains(word)
             || (fuzzy
                 && word.chars().count() >= 3
-                && word.chars().all(|c| chars.any(|other| other == c)))
+                // Metadata joins titles, descriptions and keywords. An abbreviation
+                // must come from one word, even when the query has several terms.
+                && terms.split_whitespace().any(|term| {
+                    let mut chars = term.chars();
+                    word.chars().all(|c| chars.any(|other| other == c))
+                }))
     })
 }
+
+#[test]
+fn command_search_keeps_fuzzy_letters_within_one_word() {
+    let unrelated = "new entry write a short help reference";
+    assert!(!matches_lowercase_terms("weather", unrelated, true));
+    let related = "local forecast weather radar";
+    assert!(matches_lowercase_terms("weather", related, true));
+    assert!(matches_lowercase_terms("wthr forecast", related, true));
+    assert!(!matches_lowercase_terms("wthr forecast", related, false));
+    assert!(matches_lowercase_terms("radar local", related, false));
+}
+
 mod settings_search;
 pub(crate) use settings_search::configure_command_id;
 

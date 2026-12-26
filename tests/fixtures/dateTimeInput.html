@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Optional date-time field regression</title>
+<form><div id="root"></div></form>
+<output>Running…</output>
+<script type="module">
+  import { createElement, useState } from "react";
+  import { flushSync } from "react-dom";
+  import { createRoot } from "react-dom/client";
+  import { DateTimeInput } from "../../src/plugins/views/DateTimeInput.tsx";
+
+  function Field() {
+    const [value, onChange] = useState("");
+    return createElement(DateTimeInput, { id: "when", label: "When", value, onChange });
+  }
+
+  flushSync(() => createRoot(document.querySelector("#root")).render(createElement(Field)));
+  const form = document.querySelector("form");
+  const output = document.querySelector("output");
+  function check(condition, message) {
+    if (!condition) {
+      output.textContent = message;
+      throw new Error(message);
+    }
+  }
+  for (let i = 0; i < 2; i++) {
+    const input = form.querySelector("input");
+    flushSync(() => input.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 })));
+    check(input.value && input.required, "Activating the picker should seed the date and time.");
+    flushSync(() => form.querySelector("button").click());
+    check(!input.value && !input.required, "Clear should unset the field.");
+    // WebKit can report validity.valid while :invalid still blocks the host's save action.
+    check(!form.querySelector("input:invalid") && form.checkValidity(), "Clear blocked submission.");
+  }
+  output.textContent = "Passed";
+</script>

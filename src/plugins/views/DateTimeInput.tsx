@@ -37,10 +37,14 @@ export function DateTimeInput({ id, label, value, onChange }: {
         }
       }}
       onChange={event => {
-        if (event.target.value) onChange(event.target.value);
+        // A partial date also has an empty value. Keep it local until complete.
+        if (!event.target.validity.badInput) onChange(event.target.value);
       }} />
     {value && <button type="button" className="icon-button" aria-label={t("Clear ") + label}
       title={t("Clear ") + label} onClick={() => {
+        // Clear before React removes required. Otherwise WebKit can keep the
+        // empty picker matching :invalid and block both submit and shortcuts.
+        if (input.current) input.current.value = "";
         onChange("");
         input.current?.focus();
       }}><X size={14} /></button>}

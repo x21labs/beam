@@ -6,6 +6,8 @@ You made a chart yesterday. It was a PNG, probably in Downloads. Open Beam and t
 
 Combine keywords and filters in any order. Beam searches file names and paths within the folders and file types you have enabled.
 
+Try `wthr` or the initials `wr` for `WeatherReport.md`. Use a space to search for a folder and file together, such as `weather observations` for `Weather Station/observations.csv`.
+
 | Query | What it finds |
 | --- | --- |
 | `invoice ext:pdf in:downloads` | PDFs matching “invoice” in Downloads |
@@ -23,6 +25,8 @@ Use `modified:today`, `modified:yesterday` or a local date such as `modified:202
 Press **Shift+Space** on a selected file or choose **Actions → Preview**. After moving the selection with the arrow keys, **Space** also works. Use **Space** or **Esc** to return or **Enter** to open the file in its usual app.
 
 Beam shows the first 128 KiB of UTF-8 text or code, including Markdown source. It can preview PDFs and common images up to 16 MiB. In a PDF, use the page arrows to move through the document.
+
+The Videos filter finds video files, including MP4. Press **Enter** to open a video in your default player. Beam has no built-in video player.
 
 ## Find the containing folder
 

@@ -1,6 +1,6 @@
 # Beam AI
 
-Choose **Quick AI** in the launcher or a plugin to open Beam AI inline. Open **Beam AI** directly for a separate window with tabs. All three views share model profiles and conversation history. Beam AI starts enabled. It contacts your model when you test a connection or send a message.
+Choose **Beam AI** in the launcher or a supported plugin to start chatting inline. Select **↗ Open in Separate Window** in the top right to move the conversation and draft into a window with tabs. Both views share model profiles and chat history. Beam AI starts enabled. It contacts your model when you test a connection or send a message.
 
 ## Test a connection
 
@@ -15,11 +15,11 @@ For a redirect, enter the final Base URL. For 401 or 403, check your API key and
 1. Open **Settings → Beam AI**. Give the connection a name. Use **Add Profile** to set up another connection.
 2. Enter the **Base URL** for an OpenAI-compatible Chat Completions server. For a local server listening on port 1234, this might be `http://127.0.0.1:1234/v1`. Beam appends `/chat/completions`.
 3. Enter the exact **Model** identifier your server provides. Add the API key if the provider requires one, then choose **Save Profile**.
-4. Open Beam and type `ai Give me three ideas for a team lunch`. Press **Enter** to send it. Type follow-ups below the answer or choose **… → Open in Separate Window** to continue in a larger window.
+4. Open Beam and type `ai Give me three ideas for a team lunch`. Press **Enter** to send it. Type follow-ups below the answer or select **↗ Open in Separate Window** to continue in a larger window.
 
-Use **New Chat** (pencil) or **Chat History** (clock) in the top bar of any chat. Open **…** for **Beam AI Settings** and, in Quick AI, **Open in Separate Window**. The Actions shortcut (⌘K or Ctrl+K by default) opens the same menu.
+Use **New Chat** (pencil) or **Chat History** (clock) in the top bar of any chat. Open **…** for **Beam AI Settings** and, when chatting inline, **Open in Separate Window**. The Actions shortcut (⌘K or Ctrl+K by default) opens the same menu.
 
-To review a question first, type it in Beam’s search bar and choose **Quick AI**. You can also press **Tab** after completing or skipping the first-run tour. Beam AI opens inline with an editable draft. Press **Enter** to send it.
+To review a question first, type it in Beam’s search bar and click the **Beam AI** button. You can also press **Tab** after completing or skipping the first-run tour. Beam AI opens inline with an editable draft. Press **Enter** to send it.
 
 Hiding the launcher for 10 seconds stops inline replies and clears unsent drafts. Use **Keep on screen** or a separate chat window to continue while switching apps.
 
@@ -84,9 +84,9 @@ Choose the paperclip or drop files into any Beam AI conversation. Add a message 
 
 Attach up to five UTF-8 text files totaling 256 KiB per message. Beam accepts plain text, Markdown, CSV, JSON, logs and common source code formats. Binary files, PDFs and office documents are unsupported. Long conversations or smaller models can leave less room for files.
 
-## Quick AI inside a plugin
+## Beam AI inside a plugin
 
-In a plugin with AI tools, select **Quick AI** in the toolbar or Actions menu, or press **⌘J** on macOS or **Ctrl+J** on Windows. The side panel uses your active model profile. Opening the panel sends nothing.
+In a plugin with AI tools, select **Beam AI** in the toolbar or Actions menu, or press **⌘J** on macOS or **Ctrl+J** on Windows. The side panel uses your active model profile. Opening the panel sends nothing.
 
 | Context | What the model receives |
 | --- | --- |
@@ -94,7 +94,7 @@ In a plugin with AI tools, select **Quick AI** in the toolbar or Actions menu, o
 | Saved item | Type `@` and choose an item by title, even outside the current filter. The model receives the title and a temporary reference when you send. |
 | Tools | Enabled integrations can read saved data. Use **Tools** to limit this conversation to a subset. |
 
-To transfer the conversation and draft, finish or stop the reply and choose **… → Open in Separate Window**. **Chat History** in the top bar shows recent and archived chats for the current profile. A chat’s menu lets you rename, archive, restore or confirm local deletion. Each chat retains its unsent draft during the session.
+To transfer the conversation and draft, finish or stop the reply and select **↗ Open in Separate Window**. **Chat History** in the top bar shows recent and archived chats for the current profile. A chat’s menu lets you rename, archive, restore or confirm local deletion. Each chat retains its unsent draft during the session.
 
 Drag the divider or focus it and use the left and right arrow keys. Double-click the divider to reset to 360 px. Beam remembers the width and fits it to the available space.
 

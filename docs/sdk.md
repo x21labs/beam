@@ -66,7 +66,7 @@ See the [permission table](plugin-developer-guide.md#permissions) and [SDK types
 
 For plugins with storage permission, `readListPreference(ctx.storage)` and `saveListPreference(ctx.storage, { filter })` keep explicit list choices in the plugin’s storage. Check saved filters against current data before applying them.
 
-## Optional Quick AI metadata
+## Optional Beam AI metadata
 
 Plugins with tools can provide a `mentionItems` handler on `definePlugin`. Return saved, tool-addressable items with a title and optional detail for disambiguation. Keep drafts out of results. See [declaring agent tools](plugin-developer-guide.md#declaring-agent-tools). Use `aiPlaceholder` for a short contextual prompt.
 

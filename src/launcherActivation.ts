@@ -1,4 +1,4 @@
-// Quick AI sends its argument on mount. Consume it at worker readiness, so
+// Beam AI sends its argument on mount. Consume it at worker readiness, so
 // an interrupted load can retry but a remount cannot repeat a model request.
 export function oneShotArgument(value: string | null) {
   return () => {

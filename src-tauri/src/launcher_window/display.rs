@@ -30,11 +30,33 @@ mod macos_panel {
 }
 
 #[cfg(target_os = "macos")]
-pub(super) fn configure_macos_launcher_window(window: &WebviewWindow) {
-    use objc2::{runtime::AnyObject, MainThreadMarker};
-    use objc2_app_kit::{
-        NSFloatingWindowLevel, NSPanel, NSWindow, NSWindowCollectionBehavior, NSWindowStyleMask,
+fn configure_key_panel(window: &objc2_app_kit::NSWindow) -> &objc2_app_kit::NSPanel {
+    use objc2::runtime::AnyObject;
+    use objc2_app_kit::{NSFloatingWindowLevel, NSPanel, NSWindowStyleMask};
+
+    // SAFETY: Tauri owns the window on the main thread. The panel subclass
+    // adds no ivars and keeps the existing window, delegate and webview.
+    let obj = std::ptr::from_ref(window).cast_mut().cast::<AnyObject>();
+    let target_class = macos_panel::panel_class();
+    let panel = unsafe {
+        if (*obj).class() != target_class {
+            objc2::ffi::object_setClass(obj, target_class as *const _ as *const _);
+        }
+        &*obj.cast::<NSPanel>()
     };
+    window.setStyleMask(window.styleMask() | NSWindowStyleMask::NonactivatingPanel);
+    // Leave room above the panel for the input method's candidate window.
+    window.setLevel(NSFloatingWindowLevel);
+    window.setHidesOnDeactivate(false);
+    panel.setFloatingPanel(true);
+    panel.setBecomesKeyOnlyIfNeeded(false);
+    panel
+}
+
+#[cfg(target_os = "macos")]
+pub(super) fn configure_macos_launcher_window(window: &WebviewWindow) {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::{NSWindow, NSWindowCollectionBehavior};
 
     let apply = |window: &WebviewWindow| {
         if MainThreadMarker::new().is_none() {
@@ -43,18 +65,8 @@ pub(super) fn configure_macos_launcher_window(window: &WebviewWindow) {
         let Ok(ptr) = window.ns_window() else {
             return;
         };
-        let obj = ptr as *mut AnyObject;
-        let target_class = macos_panel::panel_class();
-        unsafe {
-            if (*obj).class() != target_class {
-                objc2::ffi::object_setClass(obj, target_class as *const _ as *const _);
-            }
-        }
-        let panel = unsafe { &*(ptr as *const NSPanel) };
-        let ns_window: &NSWindow = panel;
-        let mut mask = ns_window.styleMask();
-        mask.insert(NSWindowStyleMask::NonactivatingPanel);
-        ns_window.setStyleMask(mask);
+        let ns_window = unsafe { &*ptr.cast::<NSWindow>() };
+        let panel = configure_key_panel(ns_window);
         // Replace rather than OR into tao's default behavior: resizable=false sets
         // FullScreenNone, which conflicts with FullScreenAuxiliary in AppKit.
         // Move only when summoned. A pinned panel belongs to its current Space
@@ -65,11 +77,6 @@ pub(super) fn configure_macos_launcher_window(window: &WebviewWindow) {
                 | NSWindowCollectionBehavior::Transient
                 | NSWindowCollectionBehavior::IgnoresCycle,
         );
-        // A status-level launcher can cover the input method's candidate
-        // window. Float above ordinary apps while leaving room for IME UI.
-        ns_window.setLevel(NSFloatingWindowLevel);
-        ns_window.setHidesOnDeactivate(false);
-        panel.setFloatingPanel(true);
         panel.setWorksWhenModal(true);
     };
 

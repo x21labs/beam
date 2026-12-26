@@ -12,9 +12,9 @@ export const getExamples = (t: Translator) => [
   {
     id: "sidebar",
     icon: MessageSquareText,
-    title: t("Reschedule with Quick AI"),
+    title: t("Reschedule with Beam AI"),
     description: t("Press ⌘J on Mac or Ctrl+J on Windows inside a supported plugin. Type @ to select a saved task, then ask for a new date and reminder."),
-    alt: t("Quick AI finds “Approve the cover” through an @ mention. After approval, the calendar shows the task tomorrow with a 9 AM reminder."),
+    alt: t("Beam AI finds “Approve the cover” through an @ mention. After approval, the calendar shows the task tomorrow with a 9 AM reminder."),
   },
   {
     id: "files",
