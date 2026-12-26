@@ -32,29 +32,28 @@ export function BaseUrl({ field, suffix, save, disabled }: {
   const [draft, setDraft] = useState<string>();
   const [rejected, setRejected] = useState(false);
   const value = endpointBase(field.value, suffix);
-  return <div className="plugin-row" data-endpoint>
-    <label>{field.label}
-      <Input aria-label={field.label} value={draft ?? value} disabled={disabled} type="url"
-        autoCapitalize="off" autoComplete="off" spellCheck={false}
-        placeholder="https://example.com/v1" onChange={event => {
-          setRejected(false);
-          setDraft(event.target.value);
-        }}
-        onBlur={() => {
-          if (draft === undefined) return;
-          const request = draft.trim() === value ? field.value : resolveEndpoint(draft, suffix);
-          setRejected(!request);
-          if (request && request !== field.value) save(request);
-          setDraft(undefined);
-        }}
-        onKeyDown={event => {
-          if (event.nativeEvent.isComposing) return;
-          if (event.key === "Enter") event.currentTarget.blur();
-          if (event.key === "Escape") { event.preventDefault(); setDraft(undefined); }
-        }}/>
-    </label>
+  return <label className="plugin-row" data-base-url>
+    <span>{field.label}</span>
+    <Input aria-label={field.label} value={draft ?? value} disabled={disabled} type="url"
+      autoCapitalize="off" autoComplete="off" spellCheck={false}
+      placeholder="https://example.com/v1" onChange={event => {
+        setRejected(false);
+        setDraft(event.target.value);
+      }}
+      onBlur={() => {
+        if (draft === undefined) return;
+        const request = draft.trim() === value ? field.value : resolveEndpoint(draft, suffix);
+        setRejected(!request);
+        if (request && request !== field.value) save(request);
+        setDraft(undefined);
+      }}
+      onKeyDown={event => {
+        if (event.nativeEvent.isComposing) return;
+        if (event.key === "Enter") event.currentTarget.blur();
+        if (event.key === "Escape") { event.preventDefault(); setDraft(undefined); }
+      }}/>
     {rejected && <small role="alert">{t("Invalid URL. Beam kept the previous address.")}</small>}
-  </div>;
+  </label>;
 }
 
 export function Setting({ field, save, disabled }: { field: Field; save: (value: string) => void; disabled: boolean }) {

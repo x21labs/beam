@@ -61,10 +61,9 @@ export function SettingsOverview({ locale = "en" }: LanguageProps) {
       title: "Beam AI",
       summary: t("Connect a model and manage chat access."),
       items: [
-        t("Test a connection to a local or hosted model"),
+        t("Send a short test prompt and check for a reply"),
         t("Choose when to archive inactive chats"),
         t("Manage tool calls and choose which plugins can work with Beam AI"),
-        t("Revoke access to a plugin or clear local chat history"),
       ],
     },
   ];

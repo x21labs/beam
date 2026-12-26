@@ -400,6 +400,7 @@ function PluginDetails({ state, fallback, module, entry, configure, back, retain
   const profileId = profile?.id;
   const firstProfile = profile?.options.length === 0;
   const [creating, setCreating] = useState(false);
+  const [keyRevision, setKeyRevision] = useState(0);
   useEffect(() => { setCreating(false); }, [tab, module?.plugin_revision]);
   const toastTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(toastTimer.current), [profileId]);
@@ -544,6 +545,8 @@ function PluginDetails({ state, fallback, module, entry, configure, back, retain
       </section>}
       {module.enabled && module.settings_view && <SettingsView exit={back} backRef={embeddedBack} key={resetVersion} module={module} notify={notify}/>}
       {profileField && profile && !firstProfile && <ConnectionProfiles id={id} state={state} label={profileField.group} profile={profile} notify={notify}
+        activeAction={id === AI_CHAT_ID && module.enabled && profileId &&
+          <TestConnection key={keyRevision} module={module} profileId={profileId} disabled={busy}/>}
         creating={creating} onAdd={() => { state.setError(""); setCreating(true); }}/>}
       {(creating || firstProfile) && profile ? <NewProfile module={module} profile={profile} state={state} onClose={saved => {
         setCreating(false);
@@ -564,17 +567,12 @@ function PluginDetails({ state, fallback, module, entry, configure, back, retain
               })}
             </div>
           </section>
-          {group === keyGroup && <PluginAccess module={module} notify={notify}/>}
+          {group === keyGroup && <PluginAccess module={module} notify={notify} onKeyChange={() => setKeyRevision(value => value + 1)}/>}
         </Fragment>
       ))}
-      {id === AI_CHAT_ID && <TestConnection key={profileId} disabled={busy}
-        endpoint={fields.find(field => field.control.kind === "endpoint")?.value}
-        timeout={fields.find(field => field.key === "network.timeout")?.value}
-        proxy={fields.find(field => field.key === "network.proxy")?.value}
-        proxyUrl={fields.find(field => field.key === "network.proxyUrl")?.value}/>}
       {keyGroup === undefined && <PluginAccess module={module} notify={notify}/>}
       </>}
-      {id === AI_CHAT_ID && <AgentSettings enabled={module.enabled} />}
+      {id === AI_CHAT_ID && <AgentSettings />}
       {module.settings_action && <section className="plugin-section">
         <h2 className="preferences-section-label">{t("Plugin Action")}</h2>
         <div className="preference-card">

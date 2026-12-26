@@ -225,8 +225,9 @@ Confirm reset before enabling and restoring settings and aliases. Keep data and 
 
 - Show static domains and status under Network access. Offer Allow, Use token (masked), Sign in when supported and Disconnect to revoke.
 - With no endpoint default, start blank. Sort profiles alphabetically. Selecting activates and edits. Add Profile starts a draft, Save Profile validates and activates, Cancel preserves the prior profile. Rename or delete via **…** without activating. Keep at least one saved profile. Show the header selector for multiple profiles.
+- Show **Test Connection** only on the selected saved Beam AI profile row, before the **…** menu. Enable it once the endpoint, model and network settings are valid. While waiting, offer **Cancel test**. Show progress and results below the profile name. Clear stale results when the profile or key changes.
 - Store URL, preferences, timeout and proxy per profile. Automatic uses system settings, Direct bypasses proxies, Custom accepts HTTP or HTTPS. Loopback always goes direct.
-- For fixed paths accept base or complete URLs. Use short placeholders. Allow keyless setup. Reveal only new input and mask saved keys at fixed length. Save, Replace and Remove use the system credential store. Cancel preserves the key. Confirm profile and key changes briefly. Destination changes, updates and reinstalls clear access.
+- For fixed paths accept base or complete URLs. Use short placeholders. Allow keyless setup. For a saved key, fill the field with a fixed-length mask and leave the placeholder empty. Reveal only new input. Enable **Save** when the user enters a nonblank key. Saving updates the system credential store. Confirm profile and key changes briefly. Destination changes, updates and reinstalls clear access.
 
 ### Tabbed plugin windows
 

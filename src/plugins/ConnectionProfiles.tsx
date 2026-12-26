@@ -1,6 +1,6 @@
 import { t } from "../i18n.ts";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { Control, ProfileSummary } from "../bindings";
 import { Badge, Button, MenuItem, OverflowMenu, Input } from "../ui/controls";
 import type { State } from "./usePlugins";
@@ -8,7 +8,8 @@ import type { State } from "./usePlugins";
 type Edit = { operation: "rename" | "delete"; target: ProfileSummary };
 const notices = { get rename() { return t("Profile renamed"); }, get delete() { return t("Profile deleted"); } };
 
-export function ConnectionProfiles({ state, id, label, profile, notify, creating, onAdd }: {
+export function ConnectionProfiles({ state, id, label, profile, notify, creating, onAdd, activeAction }: {
+  activeAction?: ReactNode;
   creating: boolean;
   onAdd: () => void;
   state: State;
@@ -83,6 +84,7 @@ export function ConnectionProfiles({ state, id, label, profile, notify, creating
             <span title={row.name}>{row.name}{row.summary && <small title={row.summary}>{row.summary}</small>}</span>
             {active && <Badge accent>{t("Active")}</Badge>}
           </button>
+          {active && !creating && activeAction}
           <OverflowMenu label={t("Manage ") + row.name} disabled={disabled || !!edit}>
             <MenuItem onClick={() => { setName(row.name); setEdit({ operation: "rename", target: row }); }}>
               <Pencil size={14}/> {t("Rename")} </MenuItem>

@@ -1,12 +1,14 @@
 # Beam AI
 
-Choose **Quick AI** in the launcher or a plugin to open Beam AI inline. Open **Beam AI** directly for a separate window with tabs. All three views share model profiles and conversation history. Beam AI starts enabled and makes no model requests until you configure a connection and send a message.
+Choose **Quick AI** in the launcher or a plugin to open Beam AI inline. Open **Beam AI** directly for a separate window with tabs. All three views share model profiles and conversation history. Beam AI starts enabled. It contacts your model when you test a connection or send a message.
 
 ## Test a connection
 
-On a new or saved profile, choose **Test Connection** to send an empty POST to the displayed endpoint with your timeout and proxy settings. Beam shows the HTTP status and elapsed time. Cancel a slow test with **Cancel test**. The test omits the API key, model, chat history and attachments. A server may reject the empty request with 400, 401, 403 or 422 and still be reachable. Send a message to verify credentials and model support.
+In **Settings → Beam AI**, save your profile and select it. Choose **Test Connection** on the selected row to send one message, `Reply with OK.`, to the profile’s endpoint. The test uses the saved API key if present. If you enter a new key, choose **Save** before testing.
 
-For redirects such as 301 or 308, enter the final Base URL. For a 404, check the API path. Check your proxy settings for 407 and wait before retrying a 429.
+Beam checks for a nonempty text reply and shows the HTTP status and elapsed time. The test uses the profile’s timeout and proxy settings. It sends no chat history, attachments or tools and creates no conversation. Your provider may charge for the request. Choose **Cancel test** to stop waiting.
+
+For a redirect, enter the final Base URL. For 401 or 403, check your API key and access to the model. For 404, check the API path and model name. If HTTP 200 comes back without text, check that the endpoint supports non-streaming Chat Completions.
 
 ## Connect a model
 
@@ -21,7 +23,7 @@ To review a question first, type it in Beam’s search bar and choose **Quick AI
 
 Hiding the launcher for 10 seconds stops inline replies and clears unsent drafts. Use **Keep on screen** or a separate chat window to continue while switching apps.
 
-Use the profile selector to switch models. Each profile has its own connection settings. Beam keeps API keys in your system credential store. Choose **Replace** to change a saved key. Renaming a profile preserves its history. Recreating one with the same name and endpoint starts with empty history.
+Use the profile selector to switch models. Each profile has its own connection settings. Beam keeps API keys in your system credential store. To change a saved key, type a new one in the masked field and choose **Save**. Leaving the field blank keeps the saved key. Renaming a profile preserves its history. Recreating one with the same name and endpoint starts with empty history.
 
 ## Follow a reply
 
@@ -116,12 +118,12 @@ A provider may retain what you send. Later replies can quote shared content. Use
 
 Choose **Chat History** in the top bar. Beam moves conversations to **Archived** after three days without activity. Sending a message, opening the conversation to read it, or restoring it restarts that timer. Background tabs can be archived. Active conversations, pinned chats, unsent drafts and running replies are protected. Archiving keeps messages and attachments on this device.
 
-Choose **Pin** from a conversation’s menu to keep it at the top. Use **Settings → Beam AI → History & privacy** to choose Never, 3, 7, 14 or 30 days. The interval applies across profiles. Each profile has its own history.
+Choose **Pin** from a conversation’s menu to keep it at the top. Use **Settings → Beam AI → Auto-archive inactive chats** to choose Never, 3, 7, 14 or 30 days. The interval applies across profiles. Each profile has its own history.
 
 For permanent local removal, choose **Select** in Recent or Archived. **Select All** stays within that tab and skips pins. You can check a pinned chat individually. Review the count and confirm **Delete Selected** once. Escape exits selection mode. Beam never automatically deletes chats.
 
-## Turn off access or clear history
+Deleting local chats preserves your connection profiles and keys. Your provider may retain copies of messages you sent.
+
+## Turn off access
 
 Turn off a plugin under **Settings → Beam AI → Tools** to prevent future calls. Turn off **Allow agent tool calls** to hide all integrations and keep chatting.
-
-To remove local conversations across profiles, disable Beam AI in **Settings → Beam AI** and choose **Clear chat history**. This preserves your connection profiles and keys. It cannot delete content already received by a provider.

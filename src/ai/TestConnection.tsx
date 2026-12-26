@@ -1,44 +1,54 @@
-import { t } from "../i18n.ts";
+import { label, t } from "../i18n.ts";
 import { useEffect, useRef, useState } from "react";
 import { connectionMessage, statusMessage } from "../../packages/ai-chat/src/diagnostics";
-import { commands } from "../bindings";
+import { commands, type ModuleInfo } from "../bindings";
 import { Button } from "../ui/controls";
+import { AI_CHAT_ID } from "./access";
 
-type Props = { endpoint?: string; timeout?: string; proxy?: string; proxyUrl?: string; disabled: boolean };
+type Props = {
+  module: ModuleInfo;
+  profileId: string;
+  disabled: boolean;
+};
 
-export function TestConnection({ endpoint, timeout, proxy, proxyUrl, disabled }: Props) {
-  const mode = proxy || "Automatic";
-  const address = mode === "Custom" ? proxyUrl?.trim() ?? "" : "";
-  const seconds = timeout || "90";
-  return <Probe key={JSON.stringify([endpoint, seconds, mode, address])}
-    endpoint={endpoint ?? ""} timeout={seconds} proxy={mode} proxyUrl={address} disabled={disabled}/>;
-}
-
-function Probe({ endpoint, timeout, proxy, proxyUrl, disabled }: Required<Props>) {
+export function TestConnection({ module, profileId, disabled }: Props) {
+  const { fields, plugin_revision: revision } = module;
+  const setting = (key: string) => fields.find(field => field.key === key)?.value;
+  const endpoint = fields.find(field => field.control.kind === "endpoint")?.value;
+  const modelName = setting("model")?.trim();
+  const mode = setting("network.proxy") || "Automatic";
+  const address = mode === "Custom" ? setting("network.proxyUrl")?.trim() ?? "" : "";
+  const seconds = setting("network.timeout") || "90";
   const current = useRef<string | null>(null);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState("");
-  const valid = !!endpoint && /^\d+$/.test(timeout) && Number(timeout) >= 1 && Number(timeout) <= 90 &&
-    (proxy !== "Custom" || !!proxyUrl);
+  const valid = !!endpoint && !!modelName && /^\d+$/.test(seconds) && Number(seconds) >= 1 && Number(seconds) <= 90 &&
+    (mode !== "Custom" || !!address);
 
   function cancel() {
     const id = current.current;
     current.current = null;
-    if (id) void commands.pluginCancelHttp("", 0, id).catch(() => {});
+    if (id) void commands.pluginCancelHttp(AI_CHAT_ID, revision, id).catch(() => {});
   }
-  useEffect(() => cancel, []);
+
+  useEffect(() => {
+    setRunning(false);
+    setResult("");
+    return cancel;
+  }, [revision, endpoint, modelName, seconds, mode, address, profileId]);
 
   async function test() {
-    if (current.current) return;
+    if (current.current || !endpoint || !modelName) return;
     const id = crypto.randomUUID();
     current.current = id;
     setRunning(true);
     setResult("");
     try {
-      const { status, elapsed_ms } = await commands.testAiConnection(id, endpoint, timeout, proxy, proxyUrl);
-      if (current.current === id) setResult(`HTTP ${status} · ${elapsed_ms} ms — ${statusMessage(status, true)}`);
+      const { status, elapsed_ms, replied } = await commands.testAiConnection(id, revision, endpoint, modelName, profileId);
+      const message = replied ? t("Model replied successfully.") : label(statusMessage(status));
+      if (current.current === id) setResult(`HTTP ${status} · ${elapsed_ms} ms — ${message}`);
     } catch (error) {
-      if (current.current === id) setResult(connectionMessage(error));
+      if (current.current === id) setResult(label(connectionMessage(error)));
     } finally {
       if (current.current === id) {
         current.current = null;
@@ -47,14 +57,9 @@ function Probe({ endpoint, timeout, proxy, proxyUrl, disabled }: Required<Props>
     }
   }
 
-  return <section className="plugin-section">
-    <div className="scope-section-header">
-      <h2 className="preferences-section-label">{t("Connection check")}</h2>
-      {running ? <Button variant="ghost" type="button" onClick={() => { cancel(); setRunning(false); }}>{t("Cancel test")}</Button>
-        : <Button type="button" disabled={!valid || disabled} onClick={() => void test()}>{t("Test Connection")}</Button>}
-    </div>
-    {endpoint && <p className="plugin-section-hint connection-target">{endpoint}</p>}
-    <p className="plugin-section-hint">{t("Checks reachability only. No API key, prompt or model is sent.")}</p>
-    <div role="status">{running ? t("Connecting…") : result}</div>
-  </section>;
+  return <>
+    {running ? <Button variant="ghost" type="button" onClick={() => { cancel(); setRunning(false); }}>{t("Cancel test")}</Button>
+      : <Button type="button" disabled={!valid || disabled} onClick={() => void test()}>{t("Test Connection")}</Button>}
+    <span className="connection-status" role="status">{running ? t("Waiting for a model reply…") : result}</span>
+  </>;
 }

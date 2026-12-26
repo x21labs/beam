@@ -60,7 +60,7 @@ Ask Beam AI to turn a webpage checklist into tomorrow’s tasks. In this [18-sec
   </a>
 </p>
 
-Connect an OpenAI-compatible model in **Settings → Beam AI**. Use **Test Connection** to check the endpoint before sending a message. Type a question in the launcher and press **Tab** to review it before sending. You can attach text files. Their contents stay in the conversation and go to your provider again on follow-ups.
+Connect an OpenAI-compatible model in **Settings → Beam AI**. Use [Test Connection](docs/ai-chat.md#test-a-connection) to send a short prompt and verify that the model replies. Your provider may charge for the test. Type a question in the launcher and press **Tab** to review it before sending. You can attach text files. Their contents stay in the conversation and go to your provider again on follow-ups.
 
 Paste a public HTTPS link into a message to read the page and save its text with the chat. Ask Beam to follow a link by name or expand the source’s links and choose **Read in chat**. Beam asks before opening the linked page.
 

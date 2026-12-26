@@ -59,7 +59,7 @@ export const commands = {
 	widgetOpen: (revision: number, commandId: string, argument: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("widget_open", { revision, commandId, argument }, options),
 	pluginLoadBundle: (pluginId: string, commandId: string, options?: InvokeOptions) => __TAURI_INVOKE<PluginBundle_Serialize>("plugin_load_bundle", { pluginId, commandId }, options),
 	openPluginSettingsAction: (pluginId: string, revision: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_plugin_settings_action", { pluginId, revision }, options),
-	testAiConnection: (requestId: string, endpoint: string, timeout: string, proxyMode: string, proxyUrl: string, options?: InvokeOptions) => __TAURI_INVOKE<ConnectionCheck>("test_ai_connection", { requestId, endpoint, timeout, proxyMode, proxyUrl }, options),
+	testAiConnection: (requestId: string, revision: number, endpoint: string, model: string, profileId: string, options?: InvokeOptions) => __TAURI_INVOKE<ConnectionCheck>("test_ai_connection", { requestId, revision, endpoint, model, profileId }, options),
 	readPage: (requestId: string, scope: string, url: string, previewLink: boolean, options?: InvokeOptions) => __TAURI_INVOKE<Page_Serialize>("read_page", { requestId, scope, url, previewLink }, options),
 	cancelPage: (requestId: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_page", { requestId }, options),
 	openSource: (url: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_source", { url }, options),
@@ -247,6 +247,7 @@ export type CommandSetting = {
 export type ConnectionCheck = {
 	status: number,
 	elapsed_ms: number,
+	replied: boolean,
 };
 
 export type Control = { kind: "toggle" } | { kind: "select"; options: string[] } | { kind: "number"; min: number; max: number } | { kind: "text" } | { kind: "endpoint" } | { kind: "proxy" } | { kind: "profiles"; options: ProfileSummary[]; id: string; api_key_label: string; summary_preference: string; endpoint_suffix: string };

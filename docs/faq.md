@@ -62,7 +62,7 @@ Choose **Pop Out** in a supported plugin. Beam opens a separate window that stay
 
 ## Why does Beam AI report HTTP 301?
 
-The server redirected the request. Enter its final Base URL in **Settings → Beam AI**. Check the scheme and API path, then choose **Test Connection**. Beam keeps redirects disabled. An authentication error during this test means the server responded to the anonymous request. Send a message to verify the key and model.
+The server redirected the request. Enter its final Base URL in **Settings → Beam AI**. Check the scheme and API path, then choose **Test Connection**. Beam keeps redirects disabled. The [test](ai-chat.md#test-a-connection) sends a short prompt with the profile’s model and optional API key. If you receive 401 or 403, check the key and your access to that model.
 
 ## Does Beam work offline?
 
@@ -126,7 +126,7 @@ Beam returns the selected color as a hex value. Press Escape to cancel. On Windo
 
 ## Where did my older chats go?
 
-With the same Beam AI profile selected, open **Chat History → Archived** from the top bar and choose a chat to restore it. Beam archives inactive conversations after three days by default and never deletes them automatically. Pin a chat to keep it in Recent, or change the interval in **Settings → Beam AI → History & privacy**.
+With the same Beam AI profile selected, open **Chat History → Archived** from the top bar and choose a chat to restore it. Beam archives inactive conversations after three days by default and never deletes them automatically. Pin a chat to keep it in Recent, or change the interval in **Settings → Beam AI → Auto-archive inactive chats**.
 
 ## What can an AI model see?
 
@@ -134,4 +134,4 @@ Your provider receives conversation text and attached filenames and contents, in
 
 **Tools** in the launcher or Beam AI window applies across chats and profiles. The [plugin side panel](ai-chat.md#quick-ai-inside-a-plugin) can narrow access per chat. Type `@` in the panel to search saved items in supported plugins. Selecting an item shares its title and a temporary reference when you send. Unsaved edits stay in the editor.
 
-[Clearing local history](ai-chat.md#turn-off-access-or-clear-history) keeps your connections. It cannot erase provider copies.
+[Deleting chats from local history](ai-chat.md#organize-chat-history) keeps your connections. Your provider may retain copies.

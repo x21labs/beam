@@ -40,7 +40,7 @@ export function Permissions({ permissions, update }: { permissions: string[]; up
   </section>;
 }
 
-export function PluginAccess({ module, notify }: { module: ModuleInfo; notify: (message: string) => void }) {
+export function PluginAccess({ module, notify, onKeyChange }: { module: ModuleInfo; notify: (message: string) => void; onKeyChange?: () => void }) {
   const profile = module.fields.find(field => field.control.kind === "profiles")?.control;
   const profileId = profile?.kind === "profiles" ? profile.id : "";
   const keyLabel = profile?.kind === "profiles" ? profile.api_key_label : "";
@@ -53,7 +53,7 @@ export function PluginAccess({ module, notify }: { module: ModuleInfo; notify: (
       {module.enabled && <div className="preference-card">
         {module.network_domains.map(domain =>
           <NetworkGrant key={module.id + ":" + module.plugin_revision + ":" + profileId + ":" + domain} module={module} domain={domain}
-            profileId={profileId} keyLabel={keyLabel} notify={notify}/>)}
+            profileId={profileId} keyLabel={keyLabel} notify={notify} onKeyChange={onKeyChange}/>)}
       </div>}
     </section>}
     {module.permissions.includes("notes:folder") && <NotesFolder key={module.id} id={module.id} />}
@@ -64,11 +64,22 @@ export function ApiKeyInput({ label, value, onChange, disabled, connected }: {
   label: string; value: string; onChange: (value: string) => void; disabled: boolean; connected?: boolean;
 }) {
   const [revealed, setRevealed] = useState(false);
+  const [cleared, setCleared] = useState(false);
+  const showSaved = connected && !value && !cleared;
   useEffect(() => { if (!value) setRevealed(false); }, [value]);
   return <div className="profile-key">
-    <Input autoFocus={connected} type={revealed ? "text" : "password"} autoComplete="off" autoCapitalize="off" spellCheck={false}
-      aria-label={label} disabled={disabled} maxLength={2048} placeholder={connected ? t("Enter replacement key") : t("Enter API key")}
-      value={value} onChange={event => onChange(event.target.value)} />
+    <Input type={revealed ? "text" : "password"} autoComplete="off" autoCapitalize="off" spellCheck={false}
+      aria-label={showSaved ? t("{0} saved", label) : label} disabled={disabled} maxLength={2048}
+      placeholder={connected ? "" : t("Enter API key")}
+      value={showSaved ? "••••••••••••••••" : value}
+      onFocus={event => { if (showSaved) event.currentTarget.select(); }}
+      onBlur={() => setCleared(false)}
+      onChange={event => {
+        // A click can move the caret inside the mask before typing or pasting.
+        const next = showSaved ? event.target.value.replaceAll("•", "") : event.target.value;
+        setCleared(!next);
+        onChange(next);
+      }} />
     <button type="button" className="icon-button" aria-label={revealed ? t("Hide API key") : t("Show API key")}
       disabled={disabled || !value} onClick={() => setRevealed(!revealed)}>
       {revealed ? <EyeOff size={14}/> : <Eye size={14}/>}
@@ -76,7 +87,8 @@ export function ApiKeyInput({ label, value, onChange, disabled, connected }: {
   </div>;
 }
 
-function NetworkGrant({ module, domain, profileId, keyLabel, notify }: {
+function NetworkGrant({ module, domain, profileId, keyLabel, notify, onKeyChange }: {
+  onKeyChange?: () => void;
   module: ModuleInfo; domain: string; profileId: string; keyLabel: string; notify: (message: string) => void;
 }) {
   const [connected, setConnected] = useState<boolean>();
@@ -94,8 +106,10 @@ function NetworkGrant({ module, domain, profileId, keyLabel, notify }: {
         operation, operation === "save" ? token.trim() : ""));
       setToken("");
       setEditing(false);
-      if (profileId && operation === "save") notify(t("API key saved"));
-      if (profileId && operation === "remove") notify(t("API key removed"));
+      if (profileId && operation === "save") {
+        onKeyChange?.();
+        notify(t("API key saved"));
+      }
     } catch (reason) {
       setError(errorMessage(reason));
     } finally {
@@ -105,25 +119,16 @@ function NetworkGrant({ module, domain, profileId, keyLabel, notify }: {
   useEffect(() => { void change("status"); }, []);
 
   if (profileId) return <div className="network-grant">
-    {connected && !editing ? <div className="plugin-row">
-      <Input className="saved-key" readOnly aria-label={t("{0} saved", keyLabel)} value="********************" />
-      <div className="grant-actions">
-        <Button type="button" disabled={busy} onClick={() => { setError(""); setEditing(true); }}>{t("Replace")}</Button>
-        <Button type="button" variant="ghost" disabled={busy} onClick={() => void change("remove")}>{t("Remove")}</Button>
-      </div>
-    </div> : connected === undefined ? <div className="plugin-row">
+    {connected === undefined ? <div className="plugin-row">
       <span>{busy ? t("Checking for a saved key…") : t("Key status unavailable")}</span>
       {!busy && <Button variant="ghost" onClick={() => void change("status")}>{t("Retry")}</Button>}
     </div> : <form className="plugin-row" onSubmit={event => {
       event.preventDefault();
       if (!busy && token.trim()) void change("save");
     }}>
-      <ApiKeyInput label={keyLabel} value={token} onChange={setToken} disabled={busy} connected={connected}/>
-      <div className="grant-actions">
-        {connected && <Button type="button" variant="ghost" disabled={busy}
-          onClick={() => { setToken(""); setEditing(false); setError(""); }}>{t("Cancel")}</Button>}
-        <Button type="submit" disabled={busy || !token.trim()}>{t("Save")}</Button>
-      </div>
+      <ApiKeyInput label={keyLabel} value={token} onChange={value => { setToken(value); setError(""); }}
+        disabled={busy} connected={connected}/>
+      <Button type="submit" disabled={busy || !token.trim()}>{t("Save")}</Button>
     </form>}
     {error && <Alert>{error}</Alert>}
   </div>;

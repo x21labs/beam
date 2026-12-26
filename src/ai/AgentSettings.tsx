@@ -1,7 +1,7 @@
 import { t, label as uiLabel } from "../i18n.ts";
 import { useEffect, useState } from "react";
 import { PluginIcon } from "../PluginIcon";
-import { Alert, Button, ConfirmDialog, Select, Switch } from "../ui/controls";
+import { Alert, Select, Switch } from "../ui/controls";
 import { agentRequest, useAgentStatus } from "./access";
 import "./tools.css";
 
@@ -70,10 +70,8 @@ export function AgentTools({ enabled }: { enabled: boolean }) {
 }
 
 const periods = ["Never", "3 days", "7 days", "14 days", "30 days"];
-export function AgentSettings({ enabled }: { enabled: boolean }) {
+export function AgentSettings() {
   const [error, problem] = useState("");
-  const [clear, confirm] = useState(false);
-  const [notice, notify] = useState("");
   const [days, setDays] = useState<number>();
   const [saving, setSaving] = useState(false);
   useEffect(() => {
@@ -90,51 +88,17 @@ export function AgentSettings({ enabled }: { enabled: boolean }) {
       setSaving(false);
     }
   }
-  async function clearHistory() {
-    notify("");
-    problem("");
-    try {
-      await agentRequest("clear");
-      notify(t("History cleared."));
-    } catch (reason) {
-      problem(String(reason));
-    }
-  }
 
   return (
-    <>
-      <section className="plugin-section">
-        <h2 className="preferences-section-label">{t("History & privacy")}</h2>
-        <div className="preference-card">
-          <div className="plugin-row">
-            <span>{t("Auto-archive inactive chats")}</span>
-            <Select label={t("Auto-archive inactive chats")} options={periods} renderOption={uiLabel} disabled={days === undefined || saving}
-              value={days ? days + " days" : "Never"} onChange={changePeriod} />
-          </div>
+    <section className="plugin-section">
+      <div className="preference-card">
+        <div className="plugin-row">
+          <span>{t("Auto-archive inactive chats")}</span>
+          <Select label={t("Auto-archive inactive chats")} options={periods} renderOption={uiLabel} disabled={days === undefined || saving}
+            value={days ? days + " days" : "Never"} onChange={changePeriod} />
         </div>
-        <p className="ai-hint">{t("Applies to all profiles. Pinned chats, active conversations, drafts and running replies stay in Recent. Archiving never deletes a chat.")}</p>
-        <Button disabled={enabled} onClick={() => confirm(true)}>
-          {t("Clear chat history…")} </Button>
-        <p className="ai-hint">
-          {notice ||
-            t("Disable Beam AI to clear local history across profiles. Connections and keys are preserved.")}
-        </p>
-        <p className="ai-hint">
-          {t("Upgrading from the downloadable version? Re-enter your API key once in the selected profile. Keyless models need no changes.")} </p>
-        {error && <Alert>{error}</Alert>}
-      </section>
-      {clear && (
-        <ConfirmDialog
-          title={t("Clear all chat history?")}
-          description={t("This permanently deletes every local chat, including archived conversations.")}
-          confirmLabel={t("Clear history")}
-          onCancel={() => confirm(false)}
-          onConfirm={() => {
-            confirm(false);
-            void clearHistory();
-          }}
-        />
-      )}
-    </>
+      </div>
+      {error && <Alert>{error}</Alert>}
+    </section>
   );
 }

@@ -47,6 +47,11 @@ To inspect the package locally, run `pnpm --filter @x21labs/beam-plugin-sdk buil
 
 ## Release notes
 
+### Unreleased
+
+- To update a Beam AI API key, enter it directly in the masked field and choose **Save**.
+- **Test Connection** now appears only on the selected Beam AI profile row. It sends a short prompt to the model and checks for a text reply. It uses the profile’s API key if provided. Your provider may charge for the request.
+
 ### Beam 0.1.30
 
 - Try your first search in a three-step tour right below the search bar. Skip it anytime or replay it from **Settings → General → Help → Tutorial**.

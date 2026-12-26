@@ -33,7 +33,7 @@ export function FaqSection({ locale = "en" }: LanguageProps) {
     },
     {
       question: t("Do I need an AI account to use Beam?"),
-      answer: t("No. Beam AI sends no model requests until you connect a provider and send a message. Use a local or hosted OpenAI-compatible model, or disable chat in Settings → Beam AI. Your provider may charge for usage."),
+      answer: t("No. Beam works without an AI account. To use Beam AI, connect a local or hosted OpenAI-compatible model in Settings → Beam AI. Your provider may charge for test prompts and chat messages."),
       guide: "/docs/ai-chat",
     },
     {

@@ -1,6 +1,4 @@
 import { t } from "../i18n.ts";
-import { AI_CHAT_ID } from "../ai/access";
-import { TestConnection } from "../ai/TestConnection";
 import { useState } from "react";
 import type { Control, Field, ModuleInfo } from "../bindings";
 import { Alert, Button, Input, Select, Switch } from "../ui/controls";
@@ -48,7 +46,9 @@ export function NewProfile({ state, module, profile, onClose }: {
     const value = draft[key] ?? "";
     const change = (next: string) => setDraft(previous => ({ ...previous, [key]: next }));
     const isUrl = control.kind === "endpoint" || control.kind === "proxy";
-    return <div className="plugin-row" key={key} data-endpoint={isUrl || undefined}>
+    const isBaseUrl = control.kind === "endpoint" && !!profile.endpoint_suffix;
+    return <div className="plugin-row" key={key} data-base-url={isBaseUrl || undefined}
+      data-endpoint={(isUrl && !isBaseUrl) || undefined}>
       <span>{label}</span>
       {control.kind === "select" ?
         <Select label={label} options={control.options} value={value || control.options[0]} disabled={disabled} onChange={change}/> :
@@ -90,8 +90,6 @@ export function NewProfile({ state, module, profile, onClose }: {
       <h2 className="preferences-section-label">{t("HTTP requests")}</h2>
       <div className="preference-card">{fields.filter(f => f.key.startsWith("network.")).map(renderField)}</div>
     </section>
-    {module.id === AI_CHAT_ID && <TestConnection endpoint={target || undefined} proxy={draft["network.proxy"]}
-      timeout={draft["network.timeout"]} proxyUrl={draft["network.proxyUrl"]} disabled={disabled}/>}
     {state.error && <Alert>{state.error}</Alert>}
     <div className="grant-actions profile-save">
       {!first && <Button type="button" variant="ghost" disabled={disabled} onClick={() => onClose(false)}>{t("Cancel")}</Button>}

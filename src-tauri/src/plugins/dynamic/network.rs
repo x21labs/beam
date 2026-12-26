@@ -467,6 +467,28 @@ fn read_connection(
     }
 }
 
+fn with_credentials(
+    builder: reqwest::RequestBuilder,
+    plugin: &DynamicPlugin,
+    slot: &str,
+    target: &str,
+    key_saved: Option<bool>,
+    authenticated: bool,
+) -> Result<reqwest::RequestBuilder, String> {
+    let saved = read_connection(key_saved, || grant(plugin.id(), slot, "read", ""))?;
+    let prefix = format!("{}:", identity(plugin, target)?);
+    let token = request_token(
+        saved.as_deref(),
+        &prefix,
+        plugin.manifest.network_endpoint_preference.is_some(),
+        authenticated || key_saved == Some(true),
+    )?;
+    Ok(match token {
+        Some(token) => builder.bearer_auth(token),
+        None => builder,
+    })
+}
+
 fn change_profile_key(
     app: &AppHandle,
     id: &str,
@@ -725,15 +747,7 @@ pub async fn plugin_http(
     let key = (plugin_id.clone(), session, request_id);
     let rx = register_request(&key, slot.clone())?;
     let run = async {
-        let saved = read_connection(key_saved, || grant(&plugin_id, &slot, "read", ""))?;
-        let prefix = format!("{}:", identity(&plugin, domain)?);
-        let token = request_token(
-            saved.as_deref(),
-            &prefix,
-            plugin.manifest.network_endpoint_preference.is_some(),
-            request.authenticated || key_saved == Some(true),
-        )?;
-        let mut builder = match request.method.as_str() {
+        let builder = match request.method.as_str() {
             "GET" if request.body.is_none() => client.get(url.clone()),
             "POST" => client
                 .post(url.clone())
@@ -741,9 +755,14 @@ pub async fn plugin_http(
                 .body(request.body.unwrap_or_default()),
             _ => return Err("Expected GET or POST.".into()),
         };
-        if let Some(token) = token {
-            builder = builder.bearer_auth(token);
-        }
+        let builder = with_credentials(
+            builder,
+            &plugin,
+            &slot,
+            domain,
+            key_saved,
+            request.authenticated,
+        )?;
         network_plugin(&app, &plugin_id, session, domain, profile_id)?;
         let mut response = builder.send().await.map_err(diagnostics::transport_error)?;
         let status = response.status().as_u16();
